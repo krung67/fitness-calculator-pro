@@ -836,6 +836,9 @@ footer a:hover{color:var(--lime)}
   font-weight:600;white-space:nowrap;
 }
 .tabla-legal td{color:var(--text2);line-height:1.6}
+/* Sin esto, un enlace dentro de una tabla sale con el azul por defecto del
+   navegador, que casi no se lee sobre el fondo oscuro. */
+.tabla-legal a{color:var(--lime)}
 
 /* Aviso de dato pendiente. Solo visible mientras haya PENDIENTE en site.ts */
 .aviso-pendiente{

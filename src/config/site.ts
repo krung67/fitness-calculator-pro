@@ -172,6 +172,14 @@ export const GUIAS = [
     icono: '📋',
   },
   {
+    href: '/guias/proteina-mas-barata',
+    categoria: 'Nutrición',
+    titulo: 'La proteína más barata del supermercado',
+    resumen:
+      'Datos propios: 16 alimentos de Mercadona ordenados por lo que cuestan 100 g de proteína, con la cifra de la etiqueta de cada uno.',
+    icono: '💶',
+  },
+  {
     href: '/guias/por-que-no-bajo-de-peso',
     categoria: 'Nutrición',
     titulo: 'Por qué no bajo de peso',

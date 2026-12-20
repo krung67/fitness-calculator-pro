@@ -1,0 +1,345 @@
+---
+/**
+ * La proteína más barata del supermercado — estudio con datos propios.
+ *
+ * Por qué existe: los cinco rechazos de AdSense apuntan a falta de contenido
+ * original (ver PLAN-TRAFICO.md), y Google sugiere «proteina mas barata»,
+ * «proteina mas barata alimentos», «… mercadona», «… españa» y «fuentes de
+ * proteina baratas» (sugerencias consultadas el 20 dic 2026).
+ *
+ * De dónde salen los datos (20 de diciembre de 2026):
+ *  - Precios: tienda online de Mercadona, almacén de Valencia (vlc1), precio de
+ *    referencia por kilo o litro que publica la propia tienda. En conservas y
+ *    botes, Mercadona lo da por kilo ESCURRIDO.
+ *  - Proteína: la etiqueta nutricional de cada producto, leída de la foto del
+ *    envase que publica la tienda. NO la tabla genérica: el queso batido 0 %
+ *    lleva 8 g y no 10,5, y el garbanzo de bote 5,5 g y no 9.
+ *  - Huevos: se venden por docena. Para pasarlo a kilo comestible se usan los
+ *    pesos sin cáscara de la guía de proteína de los alimentos (M ≈ 50 g,
+ *    L ≈ 60 g).
+ * Fuera a propósito: el yogur griego (no hay etiqueta legible en la API) y las
+ * sardinas (la etiqueta no aclara si sus 100 g son escurridos).
+ *
+ * Para actualizarlo: cambiar PRECIOS_FECHA y los precios de PRODUCTOS; la
+ * tabla, el orden y las cifras del texto que salen de aquí se recalculan solos.
+ */
+import Base from '../../layouts/Base.astro';
+import Autoria from '../../components/Autoria.astro';
+import Fuentes, { type Fuente } from '../../components/Fuentes.astro';
+import { SITE } from '../../config/site';
+
+const PRECIOS_FECHA = '2026-12-20';
+const URL_P = (id: number, slug: string) => `https://tienda.mercadona.es/product/${id}/${slug}`;
+
+/** eurKg: precio de referencia por kg (o litro); prot: g por 100 g de etiqueta. */
+const PRODUCTOS = [
+  { nombre: 'Lenteja pardina seca', marca: 'Hacendado', eurKg: 1.75, prot: 24.5, extra: '48 g de hidratos', url: URL_P(5330, 'lenteja-pardina-hacendado-categoria-extra-paquete') },
+  { nombre: 'Garbanzo seco', marca: 'Hacendado', eurKg: 2.15, prot: 18.6, extra: '47,5 g de hidratos y 6,1 g de grasa', url: URL_P(5214, 'garbanzo-hacendado-categoria-extra-paquete') },
+  { nombre: 'Lomo de cerdo Duroc en trozo', marca: '', eurKg: 4.5, prot: 18.2, extra: '8,6 g de grasa', url: URL_P(4590, 'lomo-cerdo-trozo-pieza') },
+  { nombre: 'Soja texturizada', marca: 'Luengo', eurKg: 13.5, prot: 50, extra: '13 g de hidratos y 8,8 g de grasa', url: URL_P(13926, 'soja-texturizada-luengo-paquete') },
+  { nombre: 'Lenteja cocida (bote)', marca: 'Hacendado', eurKg: 2.25, prot: 8.2, extra: '10,7 g de hidratos', url: URL_P(26030, 'lenteja-cocida-hacendado-tarro') },
+  { nombre: 'Queso fresco batido 0 %', marca: 'Hacendado', eurKg: 2.2, prot: 8.0, extra: '3,5 g de hidratos', url: URL_P(51071, 'queso-fresco-batido-desnatado-0-mg-hacendado-tarrina') },
+  { nombre: 'Pechugas enteras de pollo (bandeja familiar)', marca: '', eurKg: 6.2, prot: 22, extra: '1,8 g de grasa', url: URL_P(3682, 'pechugas-enteras-pollo-bandeja') },
+  { nombre: 'Leche entera', marca: 'Hacendado', eurKg: 0.96, prot: 3.1, extra: '3,6 g de grasa y 4,6 g de hidratos (por 100 ml)', url: URL_P(10380, 'leche-entera-hacendado-brick') },
+  { nombre: 'Huevos L (docena)', marca: 'Hacendado', eurKg: 3.05 / (12 * 0.06), prot: 12.5, extra: '11,1 g de grasa', url: URL_P(31504, 'huevos-grandes-l-paquete') },
+  { nombre: 'Filetes de pechuga de pollo', marca: '', eurKg: 7.7, prot: 22, extra: '1,8 g de grasa', url: URL_P(2787, 'filetes-pechuga-pollo-bandeja') },
+  { nombre: 'Garbanzo cocido (bote)', marca: 'Hacendado', eurKg: 2.0, prot: 5.5, extra: '9,5 g de hidratos', url: URL_P(26029, 'garbanzo-cocido-hacendado-tarro') },
+  { nombre: 'Filetes de pechuga de pavo', marca: '', eurKg: 8.75, prot: 24, extra: '0,9 g de grasa', url: URL_P(2794, 'filetes-pechuga-pavo-bandeja') },
+  { nombre: 'Huevos M (docena)', marca: 'Hacendado', eurKg: 2.85 / (12 * 0.05), prot: 12.5, extra: '11,1 g de grasa', url: URL_P(31505, 'huevos-medianos-m-paquete') },
+  { nombre: 'Atún claro al natural', marca: 'Hacendado', eurKg: 11.667, prot: 23, extra: '0,6 g de grasa', url: URL_P(18018, 'atun-claro-natural-hacendado') },
+  { nombre: 'Filetes de merluza congelados', marca: 'Hacendado', eurKg: 8.584, prot: 15.2, extra: '3 g de grasa', url: URL_P(62228, 'filetes-merluza-cabo-sin-piel-hacendado-ultracongelados-paquete') },
+  { nombre: 'Lomos de salmón congelados', marca: 'Hacendado', eurKg: 23.8, prot: 20, extra: '16 g de grasa', url: URL_P(24511, 'lomos-salmon-sin-piel-sin-espinas-hacendado-congelado-paquete') },
+]
+  .map((p) => ({ ...p, coste: (p.eurKg * 10) / p.prot }))
+  .sort((a, b) => a.coste - b.coste);
+
+const eur = (x: number) => x.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const num = (x: number, d = 1) => x.toLocaleString('es-ES', { maximumFractionDigits: d });
+const por = (nombre: string) => PRODUCTOS.find((p) => p.nombre.startsWith(nombre))!;
+
+const pollo = por('Pechugas enteras');
+const filetes = por('Filetes de pechuga de pollo');
+const salmon = por('Lomos de salmón');
+const atun = por('Atún claro');
+const lenteja = por('Lenteja pardina');
+const huevosL = por('Huevos L');
+const huevosM = por('Huevos M');
+const queso = por('Queso fresco');
+
+// Ejemplo diario: 70 kg × 1,6 g/kg (la referencia de la calculadora).
+const DIA = 112;
+
+const fechaLarga = new Date(`${PRECIOS_FECHA}T12:00:00Z`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const fuentes: Fuente[] = [
+  { autores: 'Mercadona', anio: 'Consultado el 20 de diciembre de 2026', titulo: 'Tienda online: precio de referencia por kilo o litro y etiqueta nutricional de los 16 productos de la tabla (almacén de Valencia)', publicacion: 'tienda.mercadona.es', url: 'https://tienda.mercadona.es/' },
+  { autores: 'Morton RW, Murphy KT, McKellar SR, et al.', anio: 2018, titulo: 'A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults', publicacion: 'British Journal of Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/28698222/' },
+];
+
+const introFuentes =
+  'Los datos de esta guía son <strong>propios</strong>: los he reunido yo a partir de la tienda online de Mercadona el ' + fechaLarga + '. El precio es el de referencia por kilo que publica la tienda (en conservas y botes, por kilo escurrido) y la proteína, la de la <strong>etiqueta de cada producto</strong>, no la de una tabla genérica. Cada fila de la tabla enlaza a su producto. La cifra de 1,6 g/kg del ejemplo sale de Morton et al. (2018).';
+
+const faq = [
+  {
+    p: '¿Cuál es la proteína más barata del supermercado?',
+    r: `Por euro, la lenteja seca: en Mercadona, 100 g de proteína de lenteja pardina salen por ${eur(lenteja.coste)}. Entre las proteínas animales, el lomo de cerdo en trozo y las pechugas enteras de pollo en bandeja familiar, por debajo de 3 € cada 100 g de proteína.`,
+  },
+  {
+    p: '¿Qué es más barato, el pollo o el atún?',
+    r: `El pollo. Con precios de Mercadona de diciembre de 2026, 100 g de proteína salen por ${eur(pollo.coste)} en pechuga entera y por ${eur(atun.coste)} en atún claro al natural, contando el peso escurrido.`,
+  },
+  {
+    p: '¿Cuánto cuesta al día comer suficiente proteína?',
+    r: `Para una persona de 70 kg que entrena, 1,6 g por kilo son ${DIA} g al día. Solo con pechuga entera de pollo serían unos ${eur((pollo.coste * DIA) / 100)} diarios; con lentejas secas, unos ${eur((lenteja.coste * DIA) / 100)}. En la práctica se mezclan varias fuentes y el coste queda entre medias.`,
+  },
+  {
+    p: '¿Salen más baratos los huevos grandes o los medianos?',
+    r: `Los grandes, por gramo de proteína: ${eur(huevosL.coste)} cada 100 g de proteína en huevos L frente a ${eur(huevosM.coste)} en huevos M. La docena de L cuesta un poco más, pero trae bastante más huevo.`,
+  },
+  {
+    p: '¿Sirven estos datos fuera de España?',
+    r: 'Los precios, no: cambian con el país y con la semana. Lo que sí sirve es el método. En la calculadora de proteína por alimento puedes meter el precio del kilo de tu supermercado, en tu moneda, y ver cuánto te cuestan 100 g de proteína de cada alimento.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'La proteína más barata del supermercado: 16 alimentos comparados',
+    description: 'Cuánto cuestan 100 g de proteína en 16 alimentos de Mercadona, con la proteína de la etiqueta de cada producto.',
+    inLanguage: 'es-ES',
+    author: { '@id': `${SITE.url}/#persona` },
+    publisher: { '@id': `${SITE.url}/#persona` },
+    mainEntityOfPage: `${SITE.url}/guias/proteina-mas-barata`,
+    datePublished: PRECIOS_FECHA,
+    dateModified: PRECIOS_FECHA,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.p,
+      acceptedAnswer: { '@type': 'Answer', text: f.r },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Guías', item: `${SITE.url}/guias` },
+      { '@type': 'ListItem', position: 3, name: 'La proteína más barata', item: `${SITE.url}/guias/proteina-mas-barata` },
+    ],
+  },
+];
+---
+
+<Base
+  title="La Proteína Más Barata del Supermercado: 16 Alimentos Comparados"
+  description="Cuánto cuestan 100 g de proteína en pollo, huevos, atún, lentejas, queso batido y más: 16 productos de Mercadona con la proteína de su etiqueta."
+  schema={schema}
+>
+  <div class="hero hero-sm">
+    <div class="hero-glow"></div>
+    <div class="site-badge">Datos propios</div>
+    <h1>La proteína más barata</h1>
+    <p class="hero-sub">
+      16 alimentos de supermercado ordenados por lo que de verdad importa: cuánto pagas por
+      cada gramo de proteína.
+    </p>
+  </div>
+
+  <main id="contenido">
+    <div class="wrap">
+      <div class="content-section" style="border-top:none;padding-top:2.5rem">
+        <Autoria actualizado={PRECIOS_FECHA} />
+        <p class="cs-text">
+          El precio por kilo engaña. Un kilo de lentejas cuesta menos que uno de pollo, pero
+          ¿cuánta proteína trae cada uno? Para responderlo he cogido 16 alimentos que se
+          compran para llegar a la proteína y he calculado
+          <strong>cuánto cuestan 100 g de proteína</strong> de cada uno, con los precios de
+          la tienda online de Mercadona del {fechaLarga} y la proteína que dice
+          <strong>la etiqueta de cada producto</strong>.
+        </p>
+        <div class="cs-highlight">
+          <strong>Coste de 100 g de proteína</strong> = precio del kilo × 10 ÷ gramos de
+          proteína por 100 g
+        </div>
+      </div>
+
+      <!-- ─────────── LA TABLA ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">El ranking</div>
+        <h2 class="cs-title">De la más barata a la más cara</h2>
+        <table class="tabla-legal">
+          <thead>
+            <tr><th>#</th><th>Alimento</th><th>Precio</th><th>Proteína / 100 g</th><th>100 g de proteína</th></tr>
+          </thead>
+          <tbody>
+            {
+              PRODUCTOS.map((p, i) => (
+                <tr>
+                  <td>{i + 1}</td>
+                  <td>
+                    <a href={p.url} target="_blank" rel="noopener nofollow">{p.nombre}</a>
+                    {p.marca && <span style="opacity:.7"> · {p.marca}</span>}
+                    <br />
+                    <span style="font-size:.78rem;opacity:.7">Trae además {p.extra}</span>
+                  </td>
+                  <td>{eur(p.eurKg)}/{p.nombre.startsWith('Leche') ? 'l' : 'kg'}</td>
+                  <td>{num(p.prot)} g</td>
+                  <td><strong>{eur(p.coste)}</strong></td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <p class="cs-text" style="font-size:.85rem">
+          Precios de la tienda online de Mercadona (Valencia) el {fechaLarga}; en botes y
+          conservas, por kilo escurrido. Los huevos se venden por docena: el precio por kilo
+          está calculado sobre la parte comestible (unos 50 g por huevo M y 60 g por huevo L).
+          Los precios cambian; el orden suele cambiar mucho menos.
+        </p>
+      </div>
+
+      <!-- ─────────── LO QUE SALE ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Lo que sale</div>
+        <h2 class="cs-title">Seis conclusiones</h2>
+
+        <h3 class="cs-h3">1. Las legumbres secas ganan de calle… con letra pequeña</h3>
+        <p class="cs-text">
+          100 g de proteína de lenteja pardina seca salen por <strong>{eur(lenteja.coste)}</strong>,
+          cuatro veces menos que en pechuga de pollo. La letra pequeña: por cada 24,5 g de
+          proteína trae 48 g de hidratos. Es una fuente buenísima para completar el día, pero
+          si tu objetivo es mucha proteína con pocas calorías, no puede ser la única.
+        </p>
+
+        <h3 class="cs-h3">2. La proteína animal más barata: lomo de cerdo y pechuga entera</h3>
+        <p class="cs-text">
+          El lomo de cerdo en trozo ({eur(por('Lomo de cerdo').coste)}) y las pechugas enteras de
+          pollo ({eur(pollo.coste)}) son las fuentes animales más baratas de la tabla. El lomo
+          trae más grasa (8,6 g por 100 g según su etiqueta); la pechuga, casi nada.
+        </p>
+
+        <h3 class="cs-h3">3. Filetear tú la pechuga te ahorra casi un 20 %</h3>
+        <p class="cs-text">
+          Es el mismo pollo, con la misma etiqueta (22 g de proteína), pero los filetes cuestan
+          {eur(filetes.eurKg)} el kilo y las pechugas enteras en bandeja familiar,
+          {eur(pollo.eurKg)}. Comprar entera y cortar en casa te ahorra un
+          {num((1 - pollo.eurKg / filetes.eurKg) * 100, 0)} % por gramo de proteína.
+        </p>
+
+        <h3 class="cs-h3">4. Los huevos grandes salen más baratos que los medianos</h3>
+        <p class="cs-text">
+          La docena de L cuesta más, pero trae más huevo: {eur(huevosL.coste)} cada 100 g de
+          proteína frente a {eur(huevosM.coste)} en los M.
+        </p>
+
+        <h3 class="cs-h3">5. El pescado es donde más se paga</h3>
+        <p class="cs-text">
+          El atún al natural, contado por peso escurrido, sale a {eur(atun.coste)}: casi el
+          doble que la pechuga entera. Y el salmón, a {eur(salmon.coste)}, más de cuatro veces.
+          No es motivo para dejarlo —el salmón se compra por su grasa, no por su proteína—,
+          pero sí para no contar con él como base barata.
+        </p>
+
+        <h3 class="cs-h3">6. Mira la etiqueta: las tablas genéricas fallan</h3>
+        <p class="cs-text">
+          El queso fresco batido 0 % suele aparecer en las tablas con unos 10 g de proteína;
+          el de esta marca lleva <strong>{num(queso.prot)} g</strong>. Y el garbanzo de bote
+          declara 5,5 g por 100 g, bastante menos que la lenteja de bote (8,2 g). Por eso aquí
+          se ha usado la etiqueta de cada producto y no una tabla.
+        </p>
+      </div>
+
+      <!-- ─────────── CUÁNTO AL DÍA ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">En tu bolsillo</div>
+        <h2 class="cs-title">Cuánto cuesta llegar a tu proteína</h2>
+        <p class="cs-text">
+          Una persona de 70 kg que entrena fuerza necesita alrededor de 1,6 g por kilo, la
+          cifra a partir de la cual
+          <a href="https://pubmed.ncbi.nlm.nih.gov/28698222/" target="_blank" rel="noopener">Morton
+          y colaboradores (2018)</a> no encontraron más ganancia de músculo: unos {DIA} g al
+          día. Cubrirlos con una sola fuente costaría:
+        </p>
+        <table class="tabla-legal">
+          <thead><tr><th>Solo con…</th><th>Al día</th><th>Al mes (30 días)</th></tr></thead>
+          <tbody>
+            {
+              [lenteja, por('Lomo de cerdo'), pollo, huevosL, atun].map((p) => (
+                <tr>
+                  <td>{p.nombre}</td>
+                  <td><strong>{eur((p.coste * DIA) / 100)}</strong></td>
+                  <td>{eur((p.coste * DIA * 30) / 100)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <p class="cs-text">
+          Nadie come así, claro: la proteína llega repartida entre varias comidas y alimentos.
+          Pero la tabla enseña la palanca: <strong>cambiar el atún por pollo, o meter
+          legumbres en una de las comidas, rebaja la cuenta del mes sin tocar la
+          proteína</strong>. Tu cifra exacta sale de la
+          <a href="/">calculadora de calorías y macros</a>, y lo que pesa cada ración, de la
+          <a href="/proteina-por-alimento">calculadora de proteína por alimento</a>, donde
+          además puedes meter los precios de tu supermercado.
+        </p>
+      </div>
+
+      <!-- ─────────── MÉTODO ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Cómo lo he hecho</div>
+        <h2 class="cs-title">Método y límites</h2>
+        <ul style="padding-left:1.2rem;margin-bottom:1rem">
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Un solo supermercado y un solo día.</strong> Mercadona, almacén de
+            Valencia, {fechaLarga}. Otras tiendas y otras semanas darán precios distintos.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Proteína de la etiqueta</strong>, leída de la foto del envase que publica la
+            tienda. En carne fresca la etiqueta es de la bandeja concreta y puede variar algo
+            de una pieza a otra.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Peso escurrido en conservas</strong>, que es lo que te comes. Mercadona ya
+            da su precio de referencia así.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Solo cuenta la cantidad de proteína</strong>, no su calidad ni lo demás
+            que trae el alimento: por eso cada fila dice también sus hidratos o su grasa.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Fuera de la tabla:</strong> el yogur griego, porque su proteína cambia
+            mucho de una marca a otra y no pude leer la etiqueta, y las sardinas, porque la
+            suya no aclara si los 100 g son escurridos.
+          </li>
+        </ul>
+        <p class="cs-text">
+          Ninguna marca ha pagado por aparecer aquí y los enlaces a productos no son de
+          afiliado. Repetiré la comparación con precios nuevos y, si puedo, con más
+          supermercados.
+        </p>
+      </div>
+
+      <Fuentes fuentes={fuentes} intro={introFuentes} />
+
+      <div class="content-section">
+        <div class="cs-tag">Preguntas frecuentes</div>
+        <h2 class="cs-title">Preguntas frecuentes</h2>
+        {
+          faq.map((f) => (
+            <div class="faq-item">
+              <div class="faq-q">{f.p}</div>
+              <div class="faq-a">{f.r}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </main>
+</Base>
