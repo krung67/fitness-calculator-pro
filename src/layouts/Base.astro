@@ -58,6 +58,11 @@ const ogImage = new URL(image, Astro.site);
 // Marca el enlace de la página actual para poder resaltarlo y, sobre todo,
 // para ponerle aria-current: así un lector de pantalla dice "página actual".
 const rutaActual = cleanPath;
+// Un botón del menú se enciende en su propia ruta y en las que agrupa: por
+// ejemplo "Calculadoras" en /imc, o "Guías" dentro de cualquier guía.
+const esActivo = (item: { href: string; tambien: readonly string[] }) =>
+  rutaActual === item.href ||
+  item.tambien.some((r) => (r.endsWith('/') ? rutaActual.startsWith(r) : rutaActual === r));
 
 // ─── Datos estructurados (Schema.org) ───
 // Van en todas las páginas y describen quién publica el sitio. Los @id
@@ -187,7 +192,7 @@ const todosLosSchemas = [...schemaSitio, ...schemasPagina];
           NAV.map((item) => (
             <a
               href={item.href}
-              class:list={['site-nav-link', { activo: rutaActual === item.href }]}
+              class:list={['site-nav-link', { activo: esActivo(item) }]}
               aria-current={rutaActual === item.href ? 'page' : undefined}
             >
               {item.texto}

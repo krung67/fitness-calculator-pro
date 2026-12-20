@@ -1,0 +1,420 @@
+---
+/**
+ * Calculadora de proteína por alimento.
+ *
+ * Responde a las dos preguntas que la gente hace de verdad:
+ *  - «Quiero X g de proteína: ¿cuánto pollo (huevos, atún…) es eso?»
+ *  - «Tengo X g de este alimento: ¿cuánta proteína tiene?»
+ *
+ * Elegida por datos: en Search Console (sep-dic 2026) aparecía la consulta
+ * «cuanta pechuga de pollo cruda es 70g de proteina» en posición 11 sin tener
+ * ninguna página que la respondiera de forma directa, y «tabla de proteinas de
+ * los alimentos» era la quinta consulta con más impresiones.
+ *
+ * Lo propio que añade: crudo frente a cocinado (el error que más descuadra,
+ * ver /guias/como-pesar-la-comida) y el coste por 100 g de proteína con los
+ * precios que mete el usuario. No se publican precios de supermercado: cambian
+ * cada semana y Latinoamérica es casi la mitad de las visitas.
+ *
+ * Los valores por 100 g salen de config/proteina.ts, la misma tabla verificada
+ * que usa la guía de proteína de los alimentos.
+ */
+import Base from '../layouts/Base.astro';
+import Fuentes, { type Fuente } from '../components/Fuentes.astro';
+import { SITE } from '../config/site';
+import { TABLAS_PROTEINA } from '../config/proteina';
+
+const S = {
+  fdc: 'https://fdc.nal.usda.gov/',
+  bedca: 'https://www.bedca.net/',
+  rendimientos: 'https://www.ars.usda.gov/ARSUserFiles/80400535/Data/retn/USDA_CookingYields_MeatPoultry02.pdf',
+};
+
+const fuentes: Fuente[] = [
+  { autores: 'Departamento de Agricultura de Estados Unidos (USDA)', anio: 'Consultado en 2026', titulo: 'FoodData Central, SR Legacy: composición de carnes, pescados, huevos, lácteos, legumbres, frutos secos y cereales (incluida la pechuga de pollo cruda y asada)', publicacion: 'USDA Agricultural Research Service', url: S.fdc },
+  { autores: 'Agencia Española de Seguridad Alimentaria y Nutrición (AESAN)', anio: 'Consultado en 2026', titulo: 'BEDCA, Base de Datos Española de Composición de Alimentos: berberechos en conserva, pan integral y queso manchego', publicacion: 'Red BEDCA · Ministerio de Ciencia e Innovación', url: S.bedca },
+  { autores: 'Departamento de Agricultura de Estados Unidos (USDA)', anio: 2014, titulo: 'USDA Table of Cooking Yields for Meat and Poultry, Release 2', publicacion: 'USDA Agricultural Research Service', url: S.rendimientos },
+];
+
+const introFuentes =
+  'Los valores por 100 g son los de la <a href="/guias/proteina-de-los-alimentos">tabla de proteína de los alimentos</a>, contrastados con las bases de composición del USDA y de BEDCA. La pechuga cocinada usa el dato del USDA para pechuga asada. El cálculo es una regla de tres; lo que añadimos nosotros es separar crudo y cocinado y el coste por proteína con tus propios precios.';
+
+/**
+ * Raciones habituales, para traducir gramos a algo que se pueda imaginar.
+ * Son las mismas raciones que la guía de proteína de los alimentos.
+ */
+const UNIDADES: Record<string, { g: number; s: string; p: string }> = {
+  'Pechuga de pollo': { g: 180, s: 'pechuga entera', p: 'pechugas enteras' },
+  'Huevo entero': { g: 50, s: 'huevo M', p: 'huevos M' },
+  'Clara de huevo': { g: 32, s: 'clara', p: 'claras' },
+  'Atún al natural': { g: 52, s: 'lata pequeña', p: 'latas pequeñas' },
+  'Yogur griego natural': { g: 125, s: 'yogur', p: 'yogures' },
+  'Leche entera': { g: 250, s: 'vaso', p: 'vasos' },
+  'Proteína en polvo (whey)': { g: 30, s: 'cacito', p: 'cacitos' },
+};
+
+// Se aplana la tabla compartida y se añaden dos filas que solo tienen sentido
+// aquí: la pechuga ya cocinada (para quien pesa en el plato) y el whey, cuya
+// cifra por cacito ya publica la guía (23 g por 30 g).
+const ALIMENTOS: { nombre: string; g: number; grupo: string; nota: string; u?: { g: number; s: string; p: string } }[] = [];
+for (const t of TABLAS_PROTEINA) {
+  for (const i of t.items) {
+    ALIMENTOS.push({ nombre: i.nombre, g: i.g, grupo: t.grupo, nota: t.nota, u: UNIDADES[i.nombre] });
+    if (i.nombre === 'Pechuga de pollo') {
+      ALIMENTOS.push({
+        nombre: 'Pechuga de pollo cocinada (asada o a la plancha)',
+        g: 31,
+        grupo: t.grupo,
+        nota: 'Pesada ya cocinada. Es la misma proteína que en crudo, pero con menos agua.',
+      });
+    }
+  }
+}
+ALIMENTOS.push({
+  nombre: 'Proteína en polvo (whey)',
+  g: 76.7,
+  grupo: 'Suplementos',
+  nota: 'Varía mucho según la marca: mira la etiqueta.',
+  u: UNIDADES['Proteína en polvo (whey)'],
+});
+
+const GRUPOS = [...new Set(ALIMENTOS.map((a) => a.grupo))];
+
+const faq = [
+  {
+    p: '¿Cuánta pechuga de pollo cruda son 70 g de proteína?',
+    r: 'Unos 311 gramos de pechuga cruda, porque tiene 22,5 g de proteína por cada 100 g. Si la pesas ya cocinada, bastan unos 226 g: al cocinarse pierde agua y la proteína se concentra hasta unos 31 g por 100 g.',
+  },
+  {
+    p: '¿Cuánto pollo son 30 g de proteína?',
+    r: 'Unos 133 g de pechuga de pollo cruda, o unos 97 g si la pesas cocinada. Es más o menos un filete mediano.',
+  },
+  {
+    p: '¿Cuántos huevos son 30 g de proteína?',
+    r: 'Unos cinco huevos medianos. Un huevo M, de unos 50 g sin cáscara, aporta alrededor de 6 g de proteína. Si quieres llegar a los 30 g con menos grasa, combina huevos enteros con claras: cada clara añade unos 3,5 g.',
+  },
+  {
+    p: '¿Cuánta proteína tienen 100 g de pollo?',
+    r: 'Unos 22,5 g si los 100 g son de pechuga cruda y unos 31 g si son de pechuga ya cocinada, según la base de datos del USDA. No es que cocinarla añada proteína: el mismo trozo pesa menos porque ha perdido agua.',
+  },
+  {
+    p: '¿Es mejor pesar en crudo o en cocinado?',
+    r: 'En crudo, porque es como vienen las etiquetas y la mayoría de tablas, y el peso no depende de cuánto lo hayas hecho. Si prefieres pesar en el plato, puedes, pero usa siempre valores de cocinado. Lo que descuadra los números es mezclar las dos cosas.',
+  },
+  {
+    p: '¿Cuánta proteína necesito al día?',
+    r: 'Si entrenas fuerza, una buena referencia es 1,6 g por kilo de peso corporal: por encima de esa cifra los estudios no encuentran más ganancia de músculo de media. Tienes el detalle y la tabla por peso en la guía de cuánta proteína necesito al día.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de proteína por alimento',
+    url: `${SITE.url}/proteina-por-alimento`,
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Cualquiera (navegador web)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    inLanguage: 'es-ES',
+    author: { '@id': `${SITE.url}/#persona` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.p,
+      acceptedAnswer: { '@type': 'Answer', text: f.r },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Calculadoras', item: `${SITE.url}/calculadoras` },
+      { '@type': 'ListItem', position: 3, name: 'Proteína por alimento', item: `${SITE.url}/proteina-por-alimento` },
+    ],
+  },
+];
+---
+
+<Base
+  title="Calculadora de Proteína por Alimento (Crudo y Cocinado)"
+  description="Cuántos gramos de pollo, huevos, atún o legumbres necesitas para tu proteína, o cuánta proteína tiene lo que vas a comer. En crudo o cocinado, y con su coste."
+  schema={schema}
+>
+  <div class="hero hero-sm">
+    <div class="hero-glow"></div>
+    <div class="site-badge">Proteína</div>
+    <h1>Proteína por alimento</h1>
+    <p class="hero-sub">
+      Cuánto pollo, cuántos huevos o cuántas latas de atún son tu proteína — en crudo o en
+      el plato, y lo que te cuesta.
+    </p>
+  </div>
+
+  <main id="contenido">
+    <div class="wrap">
+      <div style="padding:2.5rem 0 1rem">
+        <p class="sec-label">Calcula</p>
+        <h2 class="sec-title">¿Qué quieres saber?</h2>
+
+        <div class="fgrid">
+          <div class="field">
+            <label for="ppModo">Pregunta</label>
+            <select id="ppModo">
+              <option value="necesito">Quiero X g de proteína: ¿cuánto alimento es?</option>
+              <option value="tengo">Tengo X g de alimento: ¿cuánta proteína tiene?</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ppAlimento">Alimento</label>
+            <select id="ppAlimento">
+              {
+                GRUPOS.map((gr) => (
+                  <optgroup label={gr}>
+                    {ALIMENTOS.map((a, i) =>
+                      a.grupo === gr ? (
+                        <option value={i} selected={a.nombre === 'Pechuga de pollo'}>
+                          {a.nombre}
+                        </option>
+                      ) : null,
+                    )}
+                  </optgroup>
+                ))
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="ppCantidad" id="ppCantidadEtq">Proteína que quieres (g)</label>
+            <input type="number" id="ppCantidad" placeholder="30" value="30" min="1" max="2000" step="1" />
+          </div>
+          <div class="field">
+            <label for="ppPrecio">Precio del kilo (opcional)</label>
+            <input type="number" id="ppPrecio" placeholder="Ej.: 7,50" min="0" max="500" step="0.01" />
+          </div>
+        </div>
+
+        <button class="btn-main" id="ppBtn" type="button">Calcular</button>
+
+        <div class="rcard" id="ppRes" aria-live="polite">
+          <div class="rc-label" id="ppEtq">—</div>
+          <div class="rc-big" id="ppValor">—</div>
+          <div class="rc-desc" id="ppDesc"></div>
+          <div class="tip" id="ppCoste" style="display:none;margin-top:1rem"></div>
+
+          <details id="ppComparar" style="margin-top:1.4rem">
+            <summary class="cs-text" style="cursor:pointer;margin:0">
+              <strong>Comparar con todos los alimentos</strong>
+            </summary>
+            <table class="tabla-legal" style="margin-top:.8rem">
+              <thead>
+                <tr><th>Alimento</th><th id="ppColTit">Gramos necesarios</th><th>Equivale a</th></tr>
+              </thead>
+              <tbody id="ppTabla"></tbody>
+            </table>
+          </details>
+        </div>
+
+        <p class="cs-text" style="margin-top:1.5rem">
+          ¿No sabes cuánta proteína te toca? Calcúlala con
+          <a href="/" style="color:var(--lime)">la calculadora de calorías y macros</a>.
+        </p>
+      </div>
+
+      <!-- ─────────── CÓMO SE CALCULA ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">El cálculo</div>
+        <h2 class="cs-title">Cómo se calcula</h2>
+        <p class="cs-text">
+          Es una regla de tres con la proteína que tiene cada alimento por 100 g:
+        </p>
+        <div class="cs-highlight">
+          <strong>Gramos de alimento</strong> = proteína que quieres ÷ proteína por 100 g × 100<br />
+          <strong>Proteína</strong> = gramos de alimento × proteína por 100 g ÷ 100
+        </div>
+        <p class="cs-text">
+          Un ejemplo: para 70 g de proteína con pechuga de pollo cruda, que tiene 22,5 g por
+          100 g, salen 70 ÷ 22,5 × 100 = <strong>311 g</strong>. Lo difícil no es la cuenta,
+          sino usar el valor correcto, y ahí entra el error más común.
+        </p>
+      </div>
+
+      <!-- ─────────── CRUDO O COCINADO ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">El error que más descuadra</div>
+        <h2 class="cs-title">Crudo o cocinado: hasta un 28 % de diferencia</h2>
+        <p class="cs-text">
+          Al cocinarse, la carne y el pescado pierden agua: 100 g de pechuga cruda se quedan
+          en unos 73 g en el plato, con la misma proteína. Por eso 100 g de pechuga
+          <strong>cocinada</strong> tienen unos 31 g de proteína y 100 g de pechuga
+          <strong>cruda</strong>, 22,5 g (datos del USDA).
+        </p>
+        <table class="tabla-legal">
+          <thead>
+            <tr><th>Para conseguir…</th><th>Pechuga cruda</th><th>Pechuga cocinada</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>30 g de proteína</td><td><strong>133 g</strong></td><td><strong>97 g</strong></td></tr>
+            <tr><td>40 g de proteína</td><td><strong>178 g</strong></td><td><strong>129 g</strong></td></tr>
+            <tr><td>50 g de proteína</td><td><strong>222 g</strong></td><td><strong>161 g</strong></td></tr>
+            <tr><td>70 g de proteína</td><td><strong>311 g</strong></td><td><strong>226 g</strong></td></tr>
+          </tbody>
+        </table>
+        <p class="cs-text">
+          Si pesas el pollo cocinado y usas el valor en crudo, te apuntas menos proteína de la
+          que comes; al revés, te apuntas más. Cuánta agua pierde depende de cómo lo cocines:
+          la <a href={S.rendimientos} target="_blank" rel="noopener">tabla de rendimientos
+          del USDA</a> recoge entre un 65 y un 84 % del peso inicial según la pieza y el
+          método. Tienes todo el detalle en
+          <a href="/guias/como-pesar-la-comida">cómo pesar la comida</a>.
+        </p>
+      </div>
+
+      <!-- ─────────── LEGUMBRES ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Lo que sorprende</div>
+        <h2 class="cs-title">Por qué con legumbres cuesta tanto llegar</h2>
+        <p class="cs-text">
+          Las legumbres tienen proteína, pero una vez cocidas llevan mucha agua: unos 9 g por
+          100 g en lentejas y garbanzos. Para 30 g de proteína harían falta unos
+          <strong>333 g de lentejas cocidas</strong>, un plato muy generoso. Con 133 g de
+          pollo o 120 g de atún al natural llegas a lo mismo.
+        </p>
+        <p class="cs-text">
+          No significa que no sirvan: significa que, si comes poca carne o ninguna, te
+          conviene combinarlas con otras fuentes más densas como el tofu, la soja texturizada
+          (50 g por 100 g en seco), los lácteos o los huevos. Pon la tabla de comparación del
+          resultado en modo «quiero X g de proteína» y lo verás de un vistazo.
+        </p>
+      </div>
+
+      <!-- ─────────── COSTE ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">El bolsillo</div>
+        <h2 class="cs-title">Lo que te cuesta de verdad la proteína</h2>
+        <p class="cs-text">
+          El precio por kilo engaña. Lo que importa es cuánto pagas por cada gramo de
+          proteína, y eso depende de cuánta proteína tiene el alimento. Si rellenas el precio
+          del kilo en la calculadora, te dice cuánto te cuesta la ración y cuánto te cuestan
+          <strong>100 g de proteína</strong> de ese alimento:
+        </p>
+        <div class="cs-highlight">
+          <strong>Coste de 100 g de proteína</strong> = precio del kilo × 10 ÷ proteína por 100 g
+        </div>
+        <p class="cs-text">
+          Con precios de ejemplo, no reales: si la pechuga te cuesta 7 € el kilo, 100 g de
+          proteína salen a 7 × 10 ÷ 22,5 = <strong>3,11 €</strong>. Un alimento más barato
+          por kilo pero con menos proteína puede salir más caro por gramo de proteína. Mete
+          los precios de tu supermercado — en euros, pesos o la moneda que uses — y compara.
+          No publicamos precios de tiendas porque cambian cada semana.
+        </p>
+      </div>
+
+      <Fuentes fuentes={fuentes} intro={introFuentes} />
+
+      <div class="content-section">
+        <div class="cs-tag">Preguntas frecuentes</div>
+        <h2 class="cs-title">Preguntas frecuentes</h2>
+        {
+          faq.map((f) => (
+            <div class="faq-item">
+              <div class="faq-q">{f.p}</div>
+              <div class="faq-a">{f.r}</div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="content-section">
+        <p class="cs-text" style="font-size:.85rem">
+          Los valores son medias de referencia: cambian con el corte, la marca y la forma de
+          cocinar. Si el alimento tiene etiqueta, manda la etiqueta.
+        </p>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script is:inline define:vars={{ ALIMENTOS }}>
+// Con define:vars el script va envuelto en una función: nada es global, así
+// que todo se engancha con addEventListener.
+const $ = (id) => document.getElementById(id);
+const fmt = (x, d = 0) => x.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+// Hasta un decimal y sin ceros de relleno: 22,5 g, 45 g, 3,2 g.
+const fmtG = (x) => x.toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' g';
+
+/** "≈ 5 huevos M" a partir de los gramos, si el alimento tiene ración. */
+const enUnidades = (a, gramos) => {
+  if (!a.u) return '';
+  const n = gramos / a.u.g;
+  const r = n < 10 ? Math.round(n * 2) / 2 : Math.round(n); // medias hasta 10
+  if (r === 0) return 'menos de media ' + a.u.s;
+  return '≈ ' + fmt(r, r % 1 ? 1 : 0) + ' ' + (r === 1 ? a.u.s : a.u.p);
+};
+
+const actualizarEtiqueta = () => {
+  $('ppCantidadEtq').textContent =
+    $('ppModo').value === 'necesito' ? 'Proteína que quieres (g)' : 'Gramos de alimento';
+};
+$('ppModo').addEventListener('change', actualizarEtiqueta);
+
+$('ppBtn').addEventListener('click', () => {
+  const modo = $('ppModo').value;
+  const a = ALIMENTOS[parseInt($('ppAlimento').value, 10)];
+  const cantidad = parseFloat($('ppCantidad').value);
+  const precio = parseFloat(String($('ppPrecio').value).replace(',', '.'));
+  const coste = $('ppCoste');
+  $('ppRes').classList.add('show');
+
+  if (!cantidad || cantidad <= 0 || cantidad > 2000) {
+    $('ppEtq').textContent = 'Revisa la cantidad';
+    $('ppValor').textContent = '—';
+    $('ppDesc').textContent = 'Introduce un número entre 1 y 2.000 gramos.';
+    coste.style.display = 'none';
+    $('ppTabla').innerHTML = '';
+    return;
+  }
+
+  // Gramos de alimento y gramos de proteína, sea cual sea la pregunta.
+  const gramos = modo === 'necesito' ? (cantidad / a.g) * 100 : cantidad;
+  const proteina = modo === 'necesito' ? cantidad : (cantidad * a.g) / 100;
+  const unidades = enUnidades(a, gramos);
+
+  if (modo === 'necesito') {
+    $('ppEtq').textContent = 'Para ' + fmt(proteina) + ' g de proteína necesitas';
+    $('ppValor').textContent = fmt(gramos) + ' g';
+    $('ppDesc').textContent = 'de ' + a.nombre.toLowerCase() + (unidades ? ' (' + unidades + ')' : '') +
+      '. ' + a.nombre + ' tiene ' + fmtG(a.g) + ' de proteína por 100 g. ' + (a.nota || '');
+  } else {
+    $('ppEtq').textContent = fmt(gramos) + ' g de ' + a.nombre.toLowerCase() + ' tienen';
+    $('ppValor').textContent = fmtG(proteina) + ' de proteína';
+    $('ppDesc').textContent = (unidades ? 'Es decir, ' + unidades + '. ' : '') +
+      'Calculado con ' + fmtG(a.g) + ' por 100 g. ' + (a.nota || '');
+  }
+
+  if (precio > 0) {
+    const costeRacion = (precio * gramos) / 1000;
+    const coste100 = (precio * 10) / a.g;
+    coste.innerHTML = '<strong>Coste:</strong> esa ración te sale por ' + fmt(costeRacion, 2) +
+      ' y cada 100 g de proteína de este alimento, por ' + fmt(coste100, 2) +
+      ' (en la moneda de tu precio). Cambia de alimento con su precio para comparar.';
+    coste.style.display = 'block';
+  } else {
+    coste.style.display = 'none';
+  }
+
+  // Comparación: misma proteína (o mismos gramos) con todos los alimentos.
+  $('ppColTit').textContent = modo === 'necesito' ? 'Gramos para ' + fmt(proteina) + ' g de proteína' : 'Proteína en ' + fmt(gramos) + ' g';
+  const filas = ALIMENTOS.map((x) => {
+    const gx = modo === 'necesito' ? (proteina / x.g) * 100 : gramos;
+    return { x, gx, valor: modo === 'necesito' ? gx : (gramos * x.g) / 100 };
+  }).sort((p, q) => (modo === 'necesito' ? p.valor - q.valor : q.valor - p.valor));
+  $('ppTabla').innerHTML = filas.map((f) =>
+    '<tr' + (f.x === a ? ' style="color:var(--lime)"' : '') + '><td>' + f.x.nombre + '</td><td><strong>' +
+    (modo === 'necesito' ? fmt(f.valor) + ' g' : fmtG(f.valor)) + '</strong></td><td>' +
+    enUnidades(f.x, f.gx) + '</td></tr>').join('');
+});
+</script>

@@ -49,27 +49,83 @@ export const SITE = {
 } as const;
 
 /**
+ * Calculadoras. Fuente única: de aquí salen la página /calculadoras, las
+ * tarjetas de "Otras calculadoras" de la portada y el resaltado del menú.
+ * Añadir una herramienta es añadir una línea aquí.
+ */
+export const CALCULADORAS = [
+  {
+    href: '/',
+    titulo: 'Calorías y macros',
+    resumen: 'Tu metabolismo basal, tu mantenimiento y el reparto de proteína, grasa y carbohidratos según tu objetivo. En cuatro pasos.',
+    icono: '🔥',
+    grupo: 'Nutrición',
+  },
+  {
+    href: '/generador-dieta',
+    titulo: 'Generador de dieta',
+    resumen: 'Un día de comidas completo que cuadra con tus macros, con cantidades en gramos y alternativas para cada comida.',
+    icono: '🍽️',
+    grupo: 'Nutrición',
+  },
+  {
+    href: '/proteina-por-alimento',
+    titulo: 'Proteína por alimento',
+    resumen: 'Cuántos gramos de pollo, huevos o atún necesitas para llegar a tu proteína, en crudo o cocinado, y cuánto te cuesta.',
+    icono: '🥩',
+    grupo: 'Nutrición',
+  },
+  {
+    href: '/imc',
+    titulo: 'IMC',
+    resumen: 'Tu índice de masa corporal con la clasificación de la OMS, y por qué en gente que entrena se queda corto.',
+    icono: '⚖️',
+    grupo: 'Cuerpo',
+  },
+  {
+    href: '/grasa-corporal',
+    titulo: 'Grasa corporal',
+    resumen: 'Tu porcentaje de grasa con una cinta métrica, por el método de la Marina de EE. UU.',
+    icono: '📏',
+    grupo: 'Cuerpo',
+  },
+  {
+    href: '/masa-muscular',
+    titulo: 'Masa muscular y FFMI',
+    resumen: 'Cuánto músculo tienes, tu índice de masa libre de grasa y cuánto puedes ganar de forma natural.',
+    icono: '💪',
+    grupo: 'Cuerpo',
+  },
+  {
+    href: '/calculadora-rm',
+    titulo: '1RM',
+    resumen: 'Tu repetición máxima en press banca, sentadilla o peso muerto sin probarla, con ajuste por repeticiones en reserva.',
+    icono: '🏋️',
+    grupo: 'Entrenamiento',
+  },
+] as const;
+
+/**
  * Menú principal. Un solo sitio donde añadir o quitar enlaces.
  * Nunca añadas aquí una ruta que no exista: sería un enlace roto en TODAS
  * las páginas del sitio, porque el menú vive en el Layout compartido.
- */
-/**
- * Menú principal: las herramientas primero, porque son a lo que viene la
- * gente. "Sobre nosotros" se movió al pie al llegar a cuatro calculadoras —
- * con siete elementos el menú se partía en tres líneas en móvil. Sigue
- * enlazada desde todas las páginas, que es lo que exige AdSense.
  *
- * Si algún día hay más de cuatro calculadoras, toca crear una página
- * /calculadoras que las agrupe en lugar de seguir alargando esto.
+ * Diciembre de 2026: con siete calculadoras el menú ya no podía tener un
+ * enlace por herramienta (eran siete botones y "Guías" ni aparecía). Ahora
+ * agrupa: las calculadoras cuelgan de /calculadoras y el contenido editorial
+ * tiene su propio enlace, que es lo que lo hace visible para el lector y para
+ * Google. `tambien` marca las rutas que encienden ese botón como activo.
  */
 export const NAV = [
-  { href: '/', texto: 'Calorías' },
-  { href: '/imc', texto: 'IMC' },
-  { href: '/grasa-corporal', texto: 'Grasa corporal' },
-  { href: '/masa-muscular', texto: 'Masa muscular' },
-  { href: '/calculadora-rm', texto: 'Tu 1RM' },
-  { href: '/generador-dieta', texto: 'Tu dieta' },
-  { href: '/metodo', texto: 'Método' },
+  { href: '/', texto: 'Calorías', tambien: [] as string[] },
+  {
+    href: '/calculadoras',
+    texto: 'Calculadoras',
+    tambien: CALCULADORAS.map((c) => c.href).filter((h) => h !== '/' && h !== '/generador-dieta'),
+  },
+  { href: '/generador-dieta', texto: 'Tu dieta', tambien: [] as string[] },
+  { href: '/guias', texto: 'Guías', tambien: ['/guias/'] },
+  { href: '/metodo', texto: 'Método', tambien: [] as string[] },
 ] as const;
 
 /**
