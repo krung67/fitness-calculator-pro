@@ -7,7 +7,7 @@ import { SITE } from '../../config/site';
 
 // La tabla se genera con los mismos coeficientes que usa la calculadora.
 // Escribirla a mano garantizaría que algún día deje de coincidir.
-const ACTUALIZADO = '2026-09-19';
+const ACTUALIZADO = '2026-12-20';
 
 const S = {
   morton: 'https://pubmed.ncbi.nlm.nih.gov/28698222/',
@@ -15,6 +15,7 @@ const S = {
   acsm: 'https://www.dietitians.ca/DietitiansOfCanada/media/Documents/Resources/noap-position-paper.pdf?ext=.pdf',
   issn: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/',
   helms: 'https://pubmed.ncbi.nlm.nih.gov/24864135/',
+  trommelen: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10772463/',
 };
 
 const fuentes: Fuente[] = [
@@ -23,6 +24,7 @@ const fuentes: Fuente[] = [
   { autores: 'Tagawa R, et al.', anio: 2020, titulo: 'Dose-response relationship between protein intake and muscle mass increase: a systematic review and meta-analysis of randomized controlled trials', publicacion: 'Nutrition Reviews', url: S.tagawa },
   { autores: 'Helms ER, Aragon AA, Fitschen PJ', anio: 2014, titulo: 'Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation', publicacion: 'Journal of the International Society of Sports Nutrition', url: S.helms },
   { autores: 'Jäger R, et al.', anio: 2017, titulo: 'International Society of Sports Nutrition Position Stand: protein and exercise', publicacion: 'Journal of the International Society of Sports Nutrition', url: S.issn },
+  { autores: 'Trommelen J, et al.', anio: 2023, titulo: 'The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans', publicacion: 'Cell Reports Medicine', url: S.trommelen },
 ];
 
 const PESOS = [60, 70, 80, 90, 100];
@@ -41,7 +43,7 @@ const faq = [
   },
   {
     p: '¿Es mejor repartir la proteína en varias comidas?',
-    r: 'Sí. Lo ideal son tres comidas al día, aunque con dos también funciona. Repartirla permite aprovecharla mejor: el cuerpo tiene un límite de proteína que puede destinar a construir músculo en una sola toma, así que 100 g de golpe no rinden lo mismo que repartidos. Además, comidas más repartidas sientan mejor y facilitan cuadrar los carbohidratos.',
+    r: 'Lo que más pesa es el total del día. Repartirla en tres comidas es una buena opción, y con dos también funciona. El viejo límite de 30 g por comida no se sostiene: en un estudio de 2023, 100 g tras entrenar se siguieron aprovechando más de 12 horas. Lo que aún no está claro es si repartir da más músculo que comerla de golpe. Además, comidas más repartidas sientan mejor y facilitan cuadrar los carbohidratos.',
   },
   {
     p: '¿Hace falta tomar proteína en polvo?',
@@ -252,16 +254,19 @@ const schema = [
       <!-- ─────────── REPARTO ─────────── -->
       <div class="content-section">
         <div class="cs-tag">Cómo repartirla</div>
-        <h2 class="cs-title">Tres comidas, mejor que una atracón</h2>
+        <h2 class="cs-title">Tres comidas: el reparto más cómodo</h2>
         <p class="cs-text">
           El total del día es lo que más pesa, pero el reparto también cuenta.
           <strong>Lo ideal son tres comidas</strong>; con dos también se puede, sin drama.
         </p>
         <p class="cs-text">
-          El motivo es que <strong>el cuerpo tiene un límite de proteína que puede destinar a
-          construir músculo en una sola toma</strong>. Meterte 100 gramos de golpe en una
-          comida no rinde igual que repartirlos: buena parte se acaba usando como energía en
-          lugar de para reparar tejido.
+          Durante años se dijo que el cuerpo solo aprovechaba 20-30 g por comida y que el
+          resto se quemaba. Un estudio de 2023 lo desmintió: <strong>100 g tras entrenar
+          siguieron usándose para fabricar músculo durante más de 12 horas</strong>, y casi
+          nada se quemó. Lo que ese estudio no comparó es comerla de golpe frente a
+          repartirla, así que repartir sigue siendo la opción prudente. Lo tienes explicado
+          en el <a href="/estudios/cuanta-proteina-se-absorbe-en-una-comida">análisis del
+          estudio de los 100 gramos</a>.
         </p>
         <p class="cs-text">
           Repartir tiene además dos ventajas prácticas: las digestiones son más ligeras y

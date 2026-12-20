@@ -36,6 +36,8 @@ Descartado por ahora: noticias de culturismo (exigen publicación diaria y envej
 - [ ] Repetir el estudio de precios con Eroski y Alcampo, y actualizarlo cada 3 meses.
 - [x] Calculadora de volumen (superávit), gemela de la de déficit → `/calculadora-superavit-calorico` (20 dic 2026).
 - [x] Calculadora de agua al día (EFSA 2010 + tasa de sudor medida con báscula, ACSM 2007) → `/calculadora-agua` (20 dic 2026).
+- [x] Sección `/estudios` (blog de estudios analizados; decisión de Enrique en lugar de revisor con nombre). Primer análisis: Trommelen 2023, 100 g de proteína (20 dic 2026).
+- [ ] Siguientes estudios: volumen semanal y frecuencia (Pelland 2024-2025), cerca del fallo (Refalo 2023), parciales en estiramiento. Enlazar vídeos de Jeff Nippard u otros solo tras comprobar que tratan ese estudio.
 - [ ] Tests tipo cuestionario (idea copiada de Fit Generation).
 - [x] Guía «¿Hacer pesas impide crecer?» (`/guias/hacer-pesas-impide-crecer`) — 20 dic 2026.
 

@@ -153,7 +153,28 @@ export const NAV = [
   },
   { href: '/generador-dieta', texto: 'Tu dieta', tambien: [] as string[] },
   { href: '/guias', texto: 'Guías', tambien: ['/guias/'] },
+  { href: '/estudios', texto: 'Estudios', tambien: ['/estudios/'] },
   { href: '/metodo', texto: 'Método', tambien: [] as string[] },
+] as const;
+
+/**
+ * Estudios analizados (sección /estudios, tipo blog). Decisión de Enrique del
+ * 20 dic 2026: en vez de un revisor con nombre, la autoridad sale de los
+ * estudios: cada entrada analiza uno reciente (ficha, qué encontraron, qué NO
+ * dice, qué significa para ti) y enlaza a divulgadores que lo hayan comentado,
+ * solo si se ha comprobado. Más reciente primero.
+ */
+export const ESTUDIOS = [
+  {
+    href: '/estudios/cuanta-proteina-se-absorbe-en-una-comida',
+    titulo: '¿Cuánta proteína se absorbe en una comida? El estudio de los 100 gramos',
+    resumen:
+      'Trommelen y colaboradores (2023) compararon 25 y 100 g de proteína tras entrenar. Qué encontraron, qué no demuestra y qué cambia en tu dieta.',
+    icono: '🥛',
+    tema: 'Nutrición',
+    estudio: 'Cell Reports Medicine, 2023',
+    publicado: '2026-12-20',
+  },
 ] as const;
 
 /** Categorías de las guías, en el orden en que salen en /guias. */

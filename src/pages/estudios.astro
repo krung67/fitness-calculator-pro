@@ -1,0 +1,113 @@
+---
+/**
+ * Sección de estudios analizados (tipo blog). Ver ESTUDIOS en config/site.ts.
+ */
+import Base from '../layouts/Base.astro';
+import { SITE, ESTUDIOS } from '../config/site';
+
+const fechaLarga = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Estudios de nutrición y entrenamiento explicados',
+    description:
+      'Análisis de estudios científicos recientes sobre hipertrofia, proteína y pérdida de grasa: qué encontraron, qué no demuestran y qué cambian en la práctica.',
+    url: `${SITE.url}/estudios`,
+    inLanguage: 'es-ES',
+    publisher: { '@id': `${SITE.url}/#persona` },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: ESTUDIOS.map((e, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: e.titulo,
+        url: `${SITE.url}${e.href}`,
+      })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Estudios', item: `${SITE.url}/estudios` },
+    ],
+  },
+];
+---
+
+<Base
+  title="Estudios de Nutrición y Entrenamiento Explicados"
+  description="Estudios recientes sobre hipertrofia, proteína y pérdida de grasa, explicados: qué encontraron, qué no demuestran y qué cambian en tu dieta y tu entreno."
+  schema={schema}
+>
+  <div class="hero hero-sm">
+    <div class="hero-glow"></div>
+    <div class="site-badge">Estudios</div>
+    <h1>Estudios explicados</h1>
+    <p class="hero-sub">
+      Los estudios de los que habla todo el mundo en el gimnasio, leídos de verdad: qué
+      encontraron, qué no demuestran y qué cambian para ti.
+    </p>
+  </div>
+
+  <main id="contenido">
+    <div class="wrap" style="padding-top:2.5rem;padding-bottom:1rem">
+      <div class="prod-grid">
+        {
+          ESTUDIOS.map((e) => (
+            <a href={e.href} class="prod-card" style="padding:1.4rem">
+              <div class="prod-icon">{e.icono}</div>
+              <div class="cs-text" style="font-size:0.75rem;margin:0 0 6px">
+                {e.tema} · {e.estudio} · {fechaLarga(e.publicado)}
+              </div>
+              <div class="prod-name" style="font-size:0.95rem;margin-bottom:8px">{e.titulo}</div>
+              <div class="cs-text" style="font-size:0.8rem;margin:0">{e.resumen}</div>
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="content-section" style="margin-top:3rem">
+        <div class="cs-tag">Cómo los analizamos</div>
+        <h2 class="cs-title">Lo que tiene cada análisis</h2>
+        <p class="cs-text">
+          Un titular como «el cuerpo aprovecha 100 g de proteína de golpe» corre por redes en
+          días, pero casi nadie cuenta con cuánta gente se hizo el estudio ni qué se quedó sin
+          medir. Por eso todos los análisis siguen el mismo esquema:
+        </p>
+        <ul style="padding-left:1.2rem;margin-bottom:1rem">
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Ficha del estudio:</strong> quién participó, cuántos, qué hicieron, cuánto
+            duró y quién lo financió.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Qué encontraron</strong>, con las cifras del propio artículo.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Qué no dice</strong>: sus limitaciones, y las críticas de otros
+            investigadores si las hay.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Qué significa para ti</strong>, enlazado a la calculadora o la guía donde
+            lo puedes aplicar.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Quién lo ha comentado:</strong> divulgadores que trabajan con evidencia,
+            como Jeff Nippard, cuando han tratado el tema. Enlazamos su contenido; no lo
+            copiamos.
+          </li>
+        </ul>
+        <p class="cs-text">
+          Solo analizamos estudios publicados en revistas con revisión por pares, y los
+          leemos en su texto completo cuando es de acceso abierto. Si un estudio no cambia
+          nada en la práctica, también lo decimos. Para lo que ya está asentado tienes las
+          <a href="/guias">guías</a>.
+        </p>
+      </div>
+    </div>
+  </main>
+</Base>
