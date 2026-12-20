@@ -104,6 +104,13 @@ export const CALCULADORAS = [
     grupo: 'Cuerpo',
   },
   {
+    href: '/calorias-caminando',
+    titulo: 'Calorías caminando',
+    resumen: 'Lo que quemas por pasos, minutos o kilómetros según tu peso y tu ritmo, y cuántas de esas calorías suman a tu déficit.',
+    icono: '🚶',
+    grupo: 'Entrenamiento',
+  },
+  {
     href: '/calculadora-rm',
     titulo: '1RM',
     resumen: 'Tu repetición máxima en press banca, sentadilla o peso muerto sin probarla, con ajuste por repeticiones en reserva.',
