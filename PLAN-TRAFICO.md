@@ -36,6 +36,7 @@ Descartado por ahora: noticias de culturismo (exigen publicación diaria y envej
 - [ ] Repetir el estudio de precios con Eroski y Alcampo, y actualizarlo cada 3 meses.
 - [ ] Calculadora de volumen (superávit), gemela de la de déficit.
 - [ ] Tests tipo cuestionario (idea copiada de Fit Generation).
+- [x] Guía «¿Hacer pesas impide crecer?» (`/guias/hacer-pesas-impide-crecer`) — 20 dic 2026.
 
 ## Fase 2 — Guías de alta demanda
 - [ ] Creatina: para qué sirve, cuánta, en mujeres, cuál comprar.
