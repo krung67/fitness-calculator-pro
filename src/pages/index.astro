@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Fuentes, { type Fuente } from '../components/Fuentes.astro';
-import { SITE, GUIAS } from '../config/site';
+import { SITE, GUIAS, CALCULADORAS } from '../config/site';
 
 const fuentes: Fuente[] = [
   { autores: 'Mifflin MD, St Jeor ST, Hill LA, et al.', anio: 1990, titulo: 'A new predictive equation for resting energy expenditure in healthy individuals', publicacion: 'The American Journal of Clinical Nutrition', url: 'https://pubmed.ncbi.nlm.nih.gov/2305711/' },
@@ -403,23 +403,19 @@ const schema = [
 
       <!-- OTRAS CALCULADORAS -->
       <div style="margin-top:3rem">
-        <p class="sec-label" style="margin-bottom:8px">Otras calculadoras</p>
+        <p class="sec-label" style="margin-bottom:8px">
+          <a href="/calculadoras" style="color:var(--muted)">Otras calculadoras →</a>
+        </p>
         <div class="prod-grid">
-          <a href="/imc" class="prod-card">
-            <div class="prod-icon">⚖️</div>
-            <div class="prod-name">Calculadora de IMC</div>
-            <div class="prod-tag">Índice de masa corporal →</div>
-          </a>
-          <a href="/grasa-corporal" class="prod-card">
-            <div class="prod-icon">📏</div>
-            <div class="prod-name">Grasa corporal</div>
-            <div class="prod-tag">Método US Navy →</div>
-          </a>
-          <a href="/masa-muscular" class="prod-card">
-            <div class="prod-icon">💪</div>
-            <div class="prod-name">Masa muscular y FFMI</div>
-            <div class="prod-tag">Cuánto puedes ganar →</div>
-          </a>
+          {
+            CALCULADORAS.filter((c) => c.href !== '/').map((c) => (
+              <a href={c.href} class="prod-card">
+                <div class="prod-icon">{c.icono}</div>
+                <div class="prod-name">{c.titulo}</div>
+                <div class="prod-tag">Calcular →</div>
+              </a>
+            ))
+          }
         </div>
       </div>
 

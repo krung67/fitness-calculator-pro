@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Autoria from '../../components/Autoria.astro';
 import Fuentes, { type Fuente } from '../../components/Fuentes.astro';
 import { SITE } from '../../config/site';
+import { TABLAS_PROTEINA } from '../../config/proteina';
 
 const S = {
   fdc: 'https://fdc.nal.usda.gov/',
@@ -14,89 +15,8 @@ const fuentes: Fuente[] = [
   { autores: 'Agencia Española de Seguridad Alimentaria y Nutrición (AESAN)', anio: 'Consultado en 2026', titulo: 'BEDCA, Base de Datos Española de Composición de Alimentos: berberechos en conserva, pan integral y queso manchego', publicacion: 'Red BEDCA · Ministerio de Ciencia e Innovación', url: S.bedca },
 ];
 
-/**
- * Valores de referencia habituales por 100 g de porción comestible.
- * Son aproximados: varían según el corte, la marca y la preparación, y por
- * eso la página insiste en comprobar la etiqueta. "crudo" marca los que se
- * pesan antes de cocinar, que es la principal fuente de error.
- */
-const TABLAS = [
-  {
-    grupo: 'Carnes',
-    nota: 'Valores en crudo. Al cocinarse pierden agua y la proteína se concentra.',
-    items: [
-      { nombre: 'Pechuga de pavo', g: 24 },
-      { nombre: 'Pechuga de pollo', g: 22.5 },
-      { nombre: 'Solomillo de ternera', g: 21 },
-      { nombre: 'Lomo de cerdo', g: 21 },
-      { nombre: 'Carne picada de ternera (5 % grasa)', g: 21 },
-    ],
-  },
-  {
-    grupo: 'Pescados y mariscos',
-    nota: 'Valores en crudo.',
-    items: [
-      { nombre: 'Atún fresco', g: 23 },
-      { nombre: 'Salmón', g: 20 },
-      { nombre: 'Bacalao', g: 18 },
-      { nombre: 'Gambas', g: 18 },
-      { nombre: 'Merluza', g: 17 },
-    ],
-  },
-  {
-    grupo: 'Conservas',
-    nota: 'Peso escurrido, sin el líquido.',
-    items: [
-      { nombre: 'Atún al natural', g: 25 },
-      { nombre: 'Sardinas en aceite', g: 22 },
-      { nombre: 'Berberechos', g: 11 },
-    ],
-  },
-  {
-    grupo: 'Huevos',
-    nota: 'Sin cáscara.',
-    items: [
-      { nombre: 'Huevo entero', g: 12.5 },
-      { nombre: 'Clara de huevo', g: 11 },
-    ],
-  },
-  {
-    grupo: 'Lácteos',
-    nota: '',
-    items: [
-      { nombre: 'Queso manchego curado', g: 29 },
-      { nombre: 'Requesón', g: 11 },
-      { nombre: 'Queso batido 0 % / skyr', g: 10.5 },
-      { nombre: 'Yogur griego natural', g: 9 },
-      { nombre: 'Yogur natural', g: 3.5 },
-      { nombre: 'Leche entera', g: 3.2 },
-    ],
-  },
-  {
-    grupo: 'Legumbres y vegetales',
-    nota: 'Legumbres ya cocidas, salvo la soja texturizada, que se pesa seca.',
-    items: [
-      { nombre: 'Soja texturizada (en seco)', g: 50 },
-      { nombre: 'Lentejas cocidas', g: 9 },
-      { nombre: 'Garbanzos cocidos', g: 9 },
-      { nombre: 'Tofu', g: 8 },
-      { nombre: 'Alubias cocidas', g: 8 },
-      { nombre: 'Guisantes', g: 5 },
-    ],
-  },
-  {
-    grupo: 'Cereales y frutos secos',
-    nota: '',
-    items: [
-      { nombre: 'Cacahuetes', g: 26 },
-      { nombre: 'Almendras', g: 21 },
-      { nombre: 'Avena', g: 13 },
-      { nombre: 'Pan integral', g: 11 },
-      { nombre: 'Pasta cocida', g: 5 },
-      { nombre: 'Arroz cocido', g: 2.7 },
-    ],
-  },
-];
+// La tabla vive en config/proteina.ts: la comparte con /proteina-por-alimento.
+const TABLAS = TABLAS_PROTEINA;
 
 /** Lo que la gente busca de verdad: por unidad, no por 100 g. */
 const POR_UNIDAD = [
@@ -210,6 +130,11 @@ const schema = [
           usas estos números, tus cálculos van a salir mal. Lo explicamos justo debajo de la
           tabla y no lleva ni un minuto entenderlo.
         </div>
+        <p class="cs-text" style="margin-top:1rem">
+          ¿Quieres saber cuántos gramos de un alimento son tu proteína, o cuánta tiene lo que
+          vas a comer? Usa la <a href="/proteina-por-alimento">calculadora de proteína por
+          alimento</a>, que hace la cuenta en crudo o en cocinado.
+        </p>
       </div>
 
       <!-- ─────────── TABLA ─────────── -->

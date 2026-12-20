@@ -1,0 +1,407 @@
+---
+/**
+ * Calculadora de déficit calórico.
+ *
+ * Elegida por datos: «calcular deficit calorico» y sus variantes («como
+ * calcular deficit calorico», «calcular déficit calórico mujer»…) suman unas
+ * 360 impresiones en tres meses de Search Console, el mayor grupo de búsquedas
+ * del sitio, y la única página que respondía era la guía, en posición 60-80.
+ * En esa búsqueda Google enseña calculadoras, no artículos.
+ *
+ * Usa exactamente lo mismo que la portada y la guía, para que nunca se
+ * contradigan: Mifflin-St Jeor, factores de actividad de 1,2 a 1,9 y un déficit
+ * de 200 a 500 kcal (criterio de la web, ver /guias/deficit-calorico-como-calcularlo).
+ *
+ * Lo propio: la proyección semana a semana recalcula el mantenimiento con el
+ * peso nuevo, así que muestra cómo se frena la pérdida y cuándo te estancarías.
+ * Las calculadoras habituales dividen kilos entre calorías y prometen una
+ * línea recta que no se cumple.
+ */
+import Base from '../layouts/Base.astro';
+import Fuentes, { type Fuente } from '../components/Fuentes.astro';
+import { SITE } from '../config/site';
+
+const S = {
+  mifflin: 'https://pubmed.ncbi.nlm.nih.gov/2305711/',
+  helms: 'https://pubmed.ncbi.nlm.nih.gov/24864135/',
+  garthe: 'https://pubmed.ncbi.nlm.nih.gov/21558571/',
+  hall: 'https://pubmed.ncbi.nlm.nih.gov/17848938/',
+};
+
+const fuentes: Fuente[] = [
+  { autores: 'Mifflin MD, St Jeor ST, Hill LA, et al.', anio: 1990, titulo: 'A new predictive equation for resting energy expenditure in healthy individuals', publicacion: 'The American Journal of Clinical Nutrition', url: S.mifflin },
+  { autores: 'Helms ER, Aragon AA, Fitschen PJ', anio: 2014, titulo: 'Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation', publicacion: 'Journal of the International Society of Sports Nutrition', url: S.helms },
+  { autores: 'Garthe I, Raastad T, et al.', anio: 2011, titulo: 'Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes', publicacion: 'International Journal of Sport Nutrition and Exercise Metabolism', url: S.garthe },
+  { autores: 'Hall KD', anio: 2008, titulo: 'What is the required energy deficit per unit weight loss?', publicacion: 'International Journal of Obesity', url: S.hall },
+];
+
+const introFuentes =
+  'El mantenimiento sale de la ecuación de <strong>Mifflin-St Jeor</strong> y de los factores de actividad habituales (×1,2 a ×1,9), los mismos que usa la <a href="/">calculadora de calorías</a>. El ritmo de referencia, de <strong>Helms</strong> y <strong>Garthe</strong>. La equivalencia de 7.700 kcal por kilo es una aproximación clásica cuyos límites explica <strong>Hall (2008)</strong>. El rango de 200 a 500 kcal es el criterio de esta web, explicado en la <a href="/guias/deficit-calorico-como-calcularlo">guía del déficit calórico</a>.';
+
+const faq = [
+  {
+    p: '¿Cómo se calcula el déficit calórico?',
+    r: 'Primero calculas tu mantenimiento: tu metabolismo basal (con la fórmula de Mifflin-St Jeor) multiplicado por tu factor de actividad. Después le restas entre 200 y 500 kcal. Por ejemplo, con un mantenimiento de 2.400 kcal, tu objetivo estaría entre 1.900 y 2.200 kcal al día.',
+  },
+  {
+    p: '¿Cuántas calorías tengo que quitar para perder 1 kg a la semana?',
+    r: 'Con la aproximación clásica de 7.700 kcal por kilo, unas 1.100 kcal diarias. Es un déficit muy agresivo para la mayoría: dispara el hambre, hace perder fuerza y casi nadie lo sostiene. Con 200 a 500 kcal diarias se pierden unos 0,2 a 0,45 kg por semana, que es un ritmo que sí se mantiene durante meses.',
+  },
+  {
+    p: '¿Cuánto tardaré en perder 10 kg?',
+    r: 'Con 400 kcal diarias de déficit, la cuenta en línea recta da unas 28 semanas. En la práctica, algo más: al bajar de peso tu mantenimiento baja y el déficit se va haciendo más pequeño. Por eso esta calculadora recalcula tu mantenimiento cada semana y te enseña cuándo se frena la pérdida.',
+  },
+  {
+    p: '¿Por qué la calculadora dice que me estancaría?',
+    r: 'Porque comes lo mismo pero cada kilo que pierdes reduce un poco lo que gastas. Llega un punto en el que tu nuevo mantenimiento se acerca a lo que comes y el déficit casi desaparece. No es que tu metabolismo se haya roto: es que pesas menos. En ese momento toca recalcular con tu peso nuevo o subir los pasos diarios.',
+  },
+  {
+    p: '¿Es distinto el déficit calórico en mujeres?',
+    r: 'El cálculo es el mismo; la fórmula de Mifflin ya tiene en cuenta el sexo. Al tener normalmente un mantenimiento más bajo, en mujeres suele bastar con el tramo bajo del rango, 200 a 300 kcal. Y las retenciones del ciclo menstrual pueden ocultar la pérdida durante días: compara semanas equivalentes de ciclos distintos.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de déficit calórico',
+    url: `${SITE.url}/calculadora-deficit-calorico`,
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Cualquiera (navegador web)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    inLanguage: 'es-ES',
+    author: { '@id': `${SITE.url}/#persona` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.p,
+      acceptedAnswer: { '@type': 'Answer', text: f.r },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Calculadoras', item: `${SITE.url}/calculadoras` },
+      { '@type': 'ListItem', position: 3, name: 'Déficit calórico', item: `${SITE.url}/calculadora-deficit-calorico` },
+    ],
+  },
+];
+---
+
+<Base
+  title="Calculadora de Déficit Calórico: Cuánto Comer para Perder Grasa"
+  description="Calcula tu déficit calórico y cuántas semanas tardarás en llegar a tu peso objetivo, con la proyección recalculada semana a semana. Gratis y con fuentes."
+  schema={schema}
+>
+  <div class="hero hero-sm">
+    <div class="hero-glow"></div>
+    <div class="site-badge">Perder grasa</div>
+    <h1>Calculadora de déficit calórico</h1>
+    <p class="hero-sub">
+      Cuánto comer para perder grasa sin perder músculo, y cuánto vas a tardar de verdad —
+      no en línea recta.
+    </p>
+  </div>
+
+  <main id="contenido">
+    <div class="wrap">
+      <div style="padding:2.5rem 0 1rem">
+        <p class="sec-label">Tus datos</p>
+        <h2 class="sec-title">Calcula tu déficit</h2>
+
+        <div class="fgrid">
+          <div class="field">
+            <label for="dcSexo">Sexo</label>
+            <select id="dcSexo">
+              <option value="h">Hombre</option>
+              <option value="m">Mujer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dcEdad">Edad (años)</label>
+            <input type="number" id="dcEdad" placeholder="30" min="16" max="90" step="1" />
+          </div>
+          <div class="field">
+            <label for="dcPeso">Peso actual (kg)</label>
+            <input type="number" id="dcPeso" placeholder="80" min="35" max="300" step="0.1" />
+          </div>
+          <div class="field">
+            <label for="dcAltura">Altura (cm)</label>
+            <input type="number" id="dcAltura" placeholder="175" min="130" max="230" step="1" />
+          </div>
+          <div class="field">
+            <label for="dcAct">Actividad física</label>
+            <select id="dcAct">
+              <option value="1.2">Sedentario — sin ejercicio</option>
+              <option value="1.375" selected>Ligero — 1–3 días/semana</option>
+              <option value="1.55">Moderado — 3–5 días/semana</option>
+              <option value="1.725">Alto — 6–7 días/semana</option>
+              <option value="1.9">Muy alto — entrenamiento doble o trabajo físico</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dcDef">Déficit diario</label>
+            <select id="dcDef">
+              <option value="200">200 kcal — suave, el más fácil de sostener</option>
+              <option value="300">300 kcal</option>
+              <option value="400" selected>400 kcal — el de la calculadora principal</option>
+              <option value="500">500 kcal — el máximo que recomendamos</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dcObj">Peso objetivo (kg, opcional)</label>
+            <input type="number" id="dcObj" placeholder="72" min="35" max="300" step="0.1" />
+          </div>
+        </div>
+
+        <button class="btn-main" id="dcBtn" type="button">Calcular mi déficit</button>
+
+        <div class="rcard" id="dcRes" aria-live="polite">
+          <div class="rc-label">Tu objetivo diario</div>
+          <div class="rc-big" id="dcValor">—</div>
+          <div class="rc-desc" id="dcDesc"></div>
+          <div class="tip" id="dcAviso" style="display:none;margin-top:1rem"></div>
+          <div class="tip" id="dcMeta" style="display:none;margin-top:1rem"></div>
+
+          <table class="tabla-legal" id="dcTablaWrap" style="margin-top:1.4rem;display:none">
+            <caption class="cs-text" style="text-align:left;margin-bottom:.4rem">
+              Proyección comiendo siempre lo mismo
+            </caption>
+            <thead>
+              <tr><th>Semana</th><th>Peso estimado</th><th>Tu mantenimiento</th><th>Déficit real</th></tr>
+            </thead>
+            <tbody id="dcTabla"></tbody>
+          </table>
+        </div>
+
+        <p class="cs-text" style="margin-top:1.5rem">
+          ¿Quieres el reparto en proteína, grasa y carbohidratos? Lo tienes en la
+          <a href="/" style="color:var(--lime)">calculadora de calorías y macros</a>, y el
+          menú del día en el <a href="/generador-dieta" style="color:var(--lime)">generador
+          de dieta</a>.
+        </p>
+      </div>
+
+      <!-- ─────────── CÓMO SE CALCULA ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">El cálculo</div>
+        <h2 class="cs-title">Cómo se calcula el déficit calórico</h2>
+        <p class="cs-text">Son tres pasos, y la calculadora los hace por ti:</p>
+        <div class="cs-highlight">
+          <strong>1. Metabolismo basal</strong> (Mifflin-St Jeor): 10 × peso + 6,25 × altura −
+          5 × edad, + 5 en hombres o − 161 en mujeres.<br />
+          <strong>2. Mantenimiento</strong> = metabolismo basal × factor de actividad (1,2 a 1,9).<br />
+          <strong>3. Objetivo</strong> = mantenimiento − déficit (200 a 500 kcal).
+        </div>
+        <p class="cs-text">
+          Un ejemplo: un hombre de 30 años, 80 kg y 175 cm tiene un metabolismo basal de unas
+          1.749 kcal. Con actividad ligera (×1,375), su mantenimiento ronda las 2.405 kcal, y
+          con 400 kcal de déficit su objetivo queda en unas <strong>2.000 kcal al día</strong>.
+        </p>
+      </div>
+
+      <!-- ─────────── CUÁNTO RECORTAR ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Cuánto recortar</div>
+        <h2 class="cs-title">Por qué entre 200 y 500 kcal</h2>
+        <p class="cs-text">
+          La referencia útil no son las calorías sino el ritmo. La revisión de
+          <a href={S.helms} target="_blank" rel="noopener">Helms y colaboradores (2014)</a>
+          recomienda perder entre el <strong>0,5 y el 1 % del peso por semana</strong> para
+          conservar músculo, y en deportistas de élite, bajar al 0,7 % semanal conservó más masa
+          magra que hacerlo al 1,4 %
+          (<a href={S.garthe} target="_blank" rel="noopener">Garthe et al., 2011</a>).
+        </p>
+        <p class="cs-text">
+          Con 500 kcal diarias se pierden unos 0,45 kg a la semana: para 80 kg, un 0,57 %. Con
+          200 kcal el ritmo baja por debajo de esa horquilla, pero es el déficit que menos
+          hambre da y el que más gente sostiene. La calculadora te dice en qué punto queda el
+          tuyo. El razonamiento completo, con lo que pasa cuando se aprieta más, está en la
+          <a href="/guias/deficit-calorico-como-calcularlo">guía del déficit calórico</a>.
+        </p>
+      </div>
+
+      <!-- ─────────── LA LÍNEA RECTA ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Lo que añadimos</div>
+        <h2 class="cs-title">Por qué no vas a bajar en línea recta</h2>
+        <p class="cs-text">
+          La cuenta habitual es sencilla: un kilo de grasa son unas 7.700 kcal, así que con 500
+          kcal diarias de déficit perderías un kilo cada 15 días, siempre. No funciona así por
+          dos motivos:
+        </p>
+        <ul style="padding-left:1.2rem;margin-bottom:1rem">
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Cuanto menos pesas, menos gastas.</strong> Si sigues comiendo lo mismo, tu
+            déficit se va encogiendo semana a semana, y con él el ritmo.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Las 7.700 kcal por kilo son una aproximación.</strong> Según
+            <a href={S.hall} target="_blank" rel="noopener">Hall (2008)</a>, encaja en personas
+            con mucha grasa corporal, pero se desvía en las más delgadas, porque lo que se
+            pierde no es solo grasa.
+          </li>
+        </ul>
+        <p class="cs-text">
+          Por eso esta calculadora no divide y ya está: <strong>recalcula tu mantenimiento
+          cada semana con el peso estimado</strong> y te enseña el déficit real que te queda.
+          Si llega un momento en que casi desaparece, te avisa de que ahí te estancarías.
+          Cuando llegue, no hace falta recortar más de golpe: recalcula con tu peso nuevo o
+          sube los pasos diarios, como explicamos en
+          <a href="/guias/por-que-no-bajo-de-peso">por qué no bajo de peso</a>.
+        </p>
+      </div>
+
+      <!-- ─────────── CÓMO COMPROBARLO ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Comprobarlo</div>
+        <h2 class="cs-title">Cómo saber si tu déficit funciona</h2>
+        <p class="cs-text">
+          Ninguna fórmula acierta a la primera: Mifflin-St Jeor tiene un margen de error de
+          alrededor del 10 %. Pésate en las mismas condiciones varios días por semana y
+          compara <strong>medias semanales</strong>, no días sueltos. Si tras dos o tres
+          semanas la media no baja, tu mantenimiento real es más bajo que el estimado: ajusta
+          100-200 kcal o, mejor, sube la actividad. Y pesa la comida en crudo; es el error que
+          más descuadra los números, como contamos en
+          <a href="/guias/como-pesar-la-comida">cómo pesar la comida</a>.
+        </p>
+      </div>
+
+      <Fuentes fuentes={fuentes} intro={introFuentes} />
+
+      <div class="content-section">
+        <div class="cs-tag">Preguntas frecuentes</div>
+        <h2 class="cs-title">Preguntas frecuentes sobre el déficit calórico</h2>
+        {
+          faq.map((f) => (
+            <div class="faq-item">
+              <div class="faq-q">{f.p}</div>
+              <div class="faq-a">{f.r}</div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="content-section">
+        <p class="cs-text" style="font-size:.85rem">
+          ⚠️ Es una estimación para adultos sanos. Si estás embarazada, das el pecho, tienes un
+          trastorno de la conducta alimentaria o una enfermedad que afecte al peso, consulta
+          antes con un profesional sanitario.
+        </p>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script is:inline>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const fmt = (x, d = 0) => x.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const KCAL_KG = 7700; // aproximación clásica; ver Hall (2008) en la página
+  const SEMANAS_MAX = 104;
+
+  // Mifflin-St Jeor, igual que en la portada.
+  const bmr = (sexo, peso, altura, edad) =>
+    10 * peso + 6.25 * altura - 5 * edad + (sexo === 'h' ? 5 : -161);
+
+  const mostrarError = (msg) => {
+    $('dcValor').textContent = '—';
+    $('dcDesc').textContent = msg;
+    $('dcAviso').style.display = 'none';
+    $('dcMeta').style.display = 'none';
+    $('dcTablaWrap').style.display = 'none';
+    $('dcRes').classList.add('show');
+  };
+
+  $('dcBtn').addEventListener('click', () => {
+    const sexo = $('dcSexo').value;
+    const edad = parseInt($('dcEdad').value, 10);
+    const peso = parseFloat($('dcPeso').value);
+    const altura = parseFloat($('dcAltura').value);
+    const act = parseFloat($('dcAct').value);
+    const def = parseInt($('dcDef').value, 10);
+    const objetivo = parseFloat($('dcObj').value);
+
+    if (!edad || edad < 16 || edad > 90) return mostrarError('Introduce una edad entre 16 y 90 años.');
+    if (!peso || peso < 35 || peso > 300) return mostrarError('Introduce un peso entre 35 y 300 kg.');
+    if (!altura || altura < 130 || altura > 230) return mostrarError('Introduce una altura entre 130 y 230 cm.');
+
+    const basal = bmr(sexo, peso, altura, edad);
+    const mant = basal * act;
+    const ingesta = mant - def;
+    const kgSemana = (def * 7) / KCAL_KG;
+    const pct = (kgSemana / peso) * 100;
+
+    $('dcValor').textContent = fmt(Math.round(ingesta / 10) * 10) + ' kcal';
+    $('dcDesc').textContent =
+      'Tu mantenimiento: ' + fmt(mant) + ' kcal (metabolismo basal de ' + fmt(basal) + ' kcal × ' +
+      String(act).replace('.', ',') + '). Con ' + def + ' kcal menos al día perderías al principio unos ' +
+      fmt(kgSemana, 2) + ' kg por semana, un ' + fmt(pct, 2) + ' % de tu peso.';
+
+    // Dónde queda el ritmo frente a la horquilla de Helms (0,5-1 %/semana).
+    const aviso = $('dcAviso');
+    let txt = '';
+    if (pct < 0.5) txt = '<strong>Ritmo suave.</strong> Queda por debajo del 0,5-1 % semanal que recomienda Helms (2014): más lento, pero es el que menos hambre da. Si te cuesta poco, puedes subir el déficit.';
+    else if (pct <= 1) txt = '<strong>Ritmo dentro de lo recomendado:</strong> entre el 0,5 y el 1 % de tu peso por semana, la horquilla que protege el músculo según Helms (2014).';
+    else txt = '<strong>Ritmo alto para tu peso:</strong> pasa del 1 % semanal. Con un déficit menor conservarás mejor el músculo.';
+    if (ingesta < basal) txt += ' <br><strong>Ojo:</strong> tu objetivo queda por debajo de tu metabolismo basal. Mejor recortar menos y subir los pasos diarios.';
+    aviso.innerHTML = txt;
+    aviso.style.display = 'block';
+
+    // Proyección: se come siempre lo mismo y el mantenimiento se recalcula
+    // cada semana con el peso estimado.
+    const meta = $('dcMeta');
+    const tabla = $('dcTabla');
+    if (objetivo && objetivo >= peso) {
+      meta.innerHTML = 'El peso objetivo tiene que ser menor que tu peso actual para calcular el plazo.';
+      meta.style.display = 'block';
+      $('dcTablaWrap').style.display = 'none';
+      $('dcRes').classList.add('show');
+      return;
+    }
+    const filas = [];
+    let w = peso, semana = 0, llegada = null, estanque = null;
+    filas.push({ semana: 0, w, m: mant, d: mant - ingesta });
+    while (semana < SEMANAS_MAX) {
+      const m = bmr(sexo, w, altura, edad) * act;
+      const d = m - ingesta;
+      if (d < 100) { estanque = { semana, w }; break; }
+      w -= (d * 7) / KCAL_KG;
+      semana++;
+      filas.push({ semana, w, m: bmr(sexo, w, altura, edad) * act, d: bmr(sexo, w, altura, edad) * act - ingesta });
+      if (objetivo && w <= objetivo) { llegada = semana; break; }
+    }
+
+    if (objetivo) {
+      if (llegada) {
+        meta.innerHTML = '<strong>Llegarías a ' + fmt(objetivo, 1) + ' kg en unas ' + llegada + ' semanas</strong> (≈ ' +
+          fmt(llegada / 4.35, 1) + ' meses) comiendo ' + fmt(Math.round(ingesta / 10) * 10) + ' kcal al día. En línea recta, la cuenta habitual daría ' +
+          Math.ceil(((peso - objetivo) * KCAL_KG) / (def * 7)) + ' semanas: la diferencia es lo que baja tu mantenimiento al perder peso.';
+      } else if (estanque) {
+        meta.innerHTML = '<strong>Con esta ingesta te estancarías hacia los ' + fmt(estanque.w, 1) + ' kg, sobre la semana ' + estanque.semana +
+          '.</strong> Ahí tu mantenimiento casi iguala lo que comes. Para seguir hasta ' + fmt(objetivo, 1) + ' kg, recalcula con tu peso nuevo o sube los pasos.';
+      } else {
+        meta.innerHTML = 'Con este déficit no llegarías a ' + fmt(objetivo, 1) + ' kg en dos años. Revisa el objetivo o el déficit.';
+      }
+      meta.style.display = 'block';
+    } else {
+      meta.innerHTML = 'Añade un <strong>peso objetivo</strong> para saber cuántas semanas tardarías.';
+      meta.style.display = 'block';
+    }
+
+    // Tabla: semanas 0, 2, 4, 8, 12… y la última.
+    const marcas = filas.filter((f, i) => f.semana === 0 || f.semana === 2 || f.semana % 4 === 0 || i === filas.length - 1);
+    tabla.innerHTML = marcas.slice(0, 16).map((f) =>
+      '<tr><td>' + f.semana + '</td><td><strong>' + fmt(f.w, 1) + ' kg</strong></td><td>' + fmt(f.m) +
+      ' kcal</td><td>' + fmt(Math.max(0, f.d)) + ' kcal</td></tr>').join('');
+    $('dcTablaWrap').style.display = filas.length > 1 ? 'table' : 'none';
+    $('dcRes').classList.add('show');
+  });
+})();
+</script>
