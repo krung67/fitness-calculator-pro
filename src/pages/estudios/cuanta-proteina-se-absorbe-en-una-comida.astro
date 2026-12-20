@@ -1,0 +1,282 @@
+---
+/**
+ * Estudio analizado: Trommelen et al. (2023), 100 g vs 25 g de proteína.
+ *
+ * Primer análisis de la sección /estudios (decisión de Enrique, 20 dic 2026).
+ * Demanda: «cuánta proteína se absorbe en una comida», «cuánta proteína puede
+ * asimilar el cuerpo», «límite de proteína por comida».
+ *
+ * Leído el 20 dic 2026: texto completo en PMC (participantes, protocolo,
+ * resultados, limitaciones y conflictos de interés) y resumen del comentario
+ * crítico de Witard y Mettler (2024). Jeff Nippard: NO se encontró un vídeo
+ * suyo sobre este estudio; solo un episodio de su pódcast de 2018 con
+ * Trommelen sobre proteína al día y por comida (anterior al estudio). Se cita
+ * así, sin atribuirle opiniones.
+ */
+import Base from '../../layouts/Base.astro';
+import Autoria from '../../components/Autoria.astro';
+import Fuentes, { type Fuente } from '../../components/Fuentes.astro';
+import { SITE } from '../../config/site';
+
+const ACTUALIZADO = '2026-12-20';
+const RUTA = '/estudios/cuanta-proteina-se-absorbe-en-una-comida';
+
+const S = {
+  estudio: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10772463/',
+  pubmed: 'https://pubmed.ncbi.nlm.nih.gov/38118410/',
+  comentario: 'https://pubmed.ncbi.nlm.nih.gov/38991545/',
+  podcast: 'https://www.castbox.fm/episode/34---ALL-ABOUT-PROTEIN-(How-Many-Grams-Per-Day-%26-Per-Meal)-ft.-Jorn-Trommelen-id2900308-id266814876',
+};
+
+const fuentes: Fuente[] = [
+  { autores: 'Trommelen J, van Lieshout GAA, Nyakayiru J, et al.', anio: 2023, titulo: 'The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans', publicacion: 'Cell Reports Medicine 4(12):101324', url: S.estudio },
+  { autores: 'Witard OC, Mettler S', anio: 2024, titulo: 'The anabolic response to protein ingestion during recovery from exercise has no upper limit in magnitude and duration in vivo in humans: a commentary', publicacion: 'International Journal of Sport Nutrition and Exercise Metabolism', url: S.comentario },
+];
+
+const FICHA = [
+  ['Estudio', 'Trommelen y colaboradores, Universidad de Maastricht'],
+  ['Revista', 'Cell Reports Medicine, diciembre de 2023'],
+  ['Tipo', 'Ensayo aleatorizado, doble ciego y con placebo'],
+  ['Participantes', '36 hombres sanos de 18 a 40 años, físicamente activos (de 1 a 3 sesiones de deporte a la semana)'],
+  ['Grupos', '3 grupos de 12: placebo (0 g), 25 g o 100 g de proteína de leche'],
+  ['Cuándo', 'Justo después de un entreno de cuerpo completo: prensa, extensión de cuádriceps, press de pecho y jalón'],
+  ['Cuánto se midió', '12 horas, con biopsias musculares y marcadores en sangre'],
+  ['Conflictos', 'Uno de los autores trabaja en FrieslandCampina (lácteos); según el artículo, la empresa no participó en la financiación, los datos ni la redacción'],
+] as const;
+
+const faq = [
+  {
+    p: '¿Cuánta proteína se puede absorber en una comida?',
+    r: 'La duda real no es cuánta se absorbe, sino cuánta usa el cuerpo para construir músculo. En el estudio de Trommelen y colaboradores (2023), 100 g tras entrenar produjeron una respuesta mayor y más larga (más de 12 horas) que 25 g, y la parte que se quemó como energía fue mínima.',
+  },
+  {
+    p: '¿Es verdad que el cuerpo solo aprovecha 30 g de proteína por comida?',
+    r: 'Ese límite salía de estudios que medían solo unas horas. Al medir 12 horas, 100 g dieron más síntesis de proteína muscular que 25 g. No hay un tope fijo de 20-30 g por comida, aunque el estudio se hizo con 36 hombres jóvenes y en una sola sesión.',
+  },
+  {
+    p: '¿Entonces da igual repartir la proteína?',
+    r: 'El estudio no lo comprobó: comparó una toma de 25 g con una de 100 g, no 100 g de golpe frente a cuatro tomas de 25 g. Un comentario de 2024 (Witard y Mettler) advierte que no se debe concluir que el reparto da igual. Lo que más pesa es el total del día; repartirlo en tres comidas sigue siendo una buena opción.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: '¿Cuánta proteína se absorbe en una comida? El estudio de los 100 gramos',
+    description: 'Análisis del estudio de Trommelen et al. (2023) que comparó 25 y 100 g de proteína tras entrenar: qué encontró, qué no demuestra y qué cambia en tu dieta.',
+    inLanguage: 'es-ES',
+    author: { '@id': `${SITE.url}/#persona` },
+    publisher: { '@id': `${SITE.url}/#persona` },
+    mainEntityOfPage: `${SITE.url}${RUTA}`,
+    datePublished: ACTUALIZADO,
+    dateModified: ACTUALIZADO,
+    citation: {
+      '@type': 'ScholarlyArticle',
+      name: fuentes[0].titulo,
+      datePublished: '2023-12-19',
+      sameAs: 'https://doi.org/10.1016/j.xcrm.2023.101324',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.p,
+      acceptedAnswer: { '@type': 'Answer', text: f.r },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Estudios', item: `${SITE.url}/estudios` },
+      { '@type': 'ListItem', position: 3, name: 'Proteína por comida', item: `${SITE.url}${RUTA}` },
+    ],
+  },
+];
+---
+
+<Base
+  title="¿Cuánta Proteína se Absorbe en una Comida? El Estudio de los 100 g"
+  description="El estudio que comparó 25 y 100 g de proteína tras entrenar: qué encontró, qué no demuestra y si sigue valiendo el límite de 30 g por comida."
+  schema={schema}
+>
+  <div class="hero hero-sm">
+    <div class="hero-glow"></div>
+    <div class="site-badge">Estudio analizado</div>
+    <h1>¿Cuánta proteína se absorbe en una comida?</h1>
+    <p class="hero-sub">
+      El estudio de los 100 gramos que tumbó el «límite de 30 g por comida». Lo que
+      demostró de verdad y lo que no.
+    </p>
+  </div>
+
+  <main id="contenido">
+    <div class="wrap">
+      <div class="content-section" style="border-top:none;padding-top:2.5rem">
+        <Autoria actualizado={ACTUALIZADO} />
+        <div class="cs-highlight">
+          <strong>En corto:</strong> tras entrenar, 100 g de proteína de golpe dieron más
+          síntesis de proteína muscular que 25 g, durante más de 12 horas, y casi nada se
+          quemó como energía. No existe un tope fijo de 20-30 g por comida. Pero el estudio
+          no comparó comer todo de golpe con repartirlo, así que lo que de verdad manda sigue
+          siendo <strong>el total del día</strong>.
+        </div>
+      </div>
+
+      <!-- ─────────── FICHA ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Ficha</div>
+        <h2 class="cs-title">El estudio en una tabla</h2>
+        <table class="tabla-legal">
+          <tbody>
+            {FICHA.map(([k, v]) => (
+              <tr><th scope="row" style="text-align:left;white-space:nowrap">{k}</th><td>{v}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="cs-text" style="margin-top:1rem">
+          El artículo es de acceso abierto: puedes leerlo entero en
+          <a href={S.estudio} target="_blank" rel="noopener">PubMed Central</a>.
+        </p>
+      </div>
+
+      <!-- ─────────── POR QUÉ IMPORTA ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">El contexto</div>
+        <h2 class="cs-title">De dónde salía el límite de 20-30 g</h2>
+        <p class="cs-text">
+          Como explican los propios autores en la introducción, estudios anteriores habían
+          visto que <strong>20-25 g de proteína bastaban para llevar al máximo la síntesis de
+          proteína muscular</strong> tras entrenar en adultos jóvenes, y que tomar más no la
+          subía. Se suponía que el sobrante se quemaba como energía. De ahí salió el consejo
+          de repartir la proteína en comidas de no más de 20-25 g.
+        </p>
+        <p class="cs-text">
+          El problema es que esos estudios medían pocas horas. Si una comida grande tarda más
+          en digerirse, su efecto podría alargarse más allá de lo que se medía. Eso es lo que
+          quisieron comprobar.
+        </p>
+      </div>
+
+      <!-- ─────────── QUÉ ENCONTRARON ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Resultados</div>
+        <h2 class="cs-title">Qué encontraron</h2>
+        <ul style="padding-left:1.2rem;margin-bottom:1rem">
+          <li class="cs-text" style="margin-bottom:0.5rem">
+            <strong>Más y durante más tiempo.</strong> Con 100 g, la respuesta anabólica fue
+            mayor y duró más de 12 horas, el final de la medición. Con 25 g fue menor.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.5rem">
+            <strong>La diferencia aparece tarde.</strong> La síntesis de proteína miofibrilar
+            (la del músculo que se contrae) fue un ~20 % mayor con 100 g en las primeras 4
+            horas, pero un ~40 % mayor entre las horas 4 y 12. Los estudios que medían 3 o 4
+            horas se perdían la mayor parte.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.5rem">
+            <strong>Casi nada se quemó.</strong> La oxidación de aminoácidos (proteína usada
+            como energía) subió muy poco comparada con la proteína que se fabricó.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.5rem">
+            <strong>El efecto podría ser aún mayor.</strong> Varias medidas con 100 g no
+            habían vuelto a la normalidad a las 12 horas, así que los autores consideran sus
+            cifras una estimación mínima.
+          </li>
+        </ul>
+      </div>
+
+      <!-- ─────────── QUÉ NO DICE ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Ojo</div>
+        <h2 class="cs-title">Lo que el estudio no demuestra</h2>
+        <h3 class="cs-h3">No compara comer de golpe con repartir</h3>
+        <p class="cs-text">
+          Comparó una toma de 25 g con una de 100 g. No comparó 100 g de una vez con cuatro
+          tomas de 25 g a lo largo del día, que es la pregunta que se hace la gente. Un
+          <a href={S.comentario} target="_blank" rel="noopener">comentario de Witard y
+          Mettler (2024)</a> reconoce que el estudio es un avance importante, pero advierte
+          que se han malinterpretado sus implicaciones prácticas si se usa para descartar que
+          repartir la proteína importe.
+        </p>
+        <h3 class="cs-h3">Hombres jóvenes, sin experiencia en fuerza</h3>
+        <p class="cs-text">
+          Los 36 participantes eran hombres de 18 a 40 años, activos pero no entrenados en
+          fuerza. Los propios autores dicen que no saben si sus resultados valen para otras
+          poblaciones. Y el comentario de 2024 menciona datos recientes que apuntan a que la
+          idea de «no hay límite» no se cumple en mujeres jóvenes entrenadas.
+        </p>
+        <h3 class="cs-h3">Una sesión, no meses de entreno</h3>
+        <p class="cs-text">
+          Se midió lo que pasó en 12 horas tras un entreno. Fabricar más proteína muscular
+          ese día no es lo mismo que ganar más músculo en tres meses. Los autores también
+          plantean que el cuerpo podría compensar si se repite a diario, por ejemplo quemando
+          más aminoácidos en ayunas.
+        </p>
+      </div>
+
+      <!-- ─────────── QUÉ SIGNIFICA ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Para ti</div>
+        <h2 class="cs-title">Qué cambia en tu dieta</h2>
+        <ul style="padding-left:1.2rem;margin-bottom:1rem">
+          <li class="cs-text" style="margin-bottom:0.5rem">
+            <strong>Lo primero sigue siendo el total del día.</strong> Calcula el tuyo en la
+            guía de <a href="/guias/cuanta-proteina-necesito-al-dia">cuánta proteína
+            necesitas</a> (1,6 g por kilo si entrenas).
+          </li>
+          <li class="cs-text" style="margin-bottom:0.5rem">
+            <strong>Si comes dos veces al día, no pierdes la proteína.</strong> Por horarios
+            o por ayuno intermitente, meter 60-80 g en una comida no es tirarla. Los autores
+            lo usan para explicar por qué comer en una ventana corta no parece hacer perder
+            músculo.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.5rem">
+            <strong>Si ya repartes en tres comidas, sigue así.</strong> No hay pruebas de que
+            sea peor, y es más cómodo para digerir y para cuadrar el resto de la dieta.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.5rem">
+            <strong>Para saber cuánto comer de cada alimento</strong>, la calculadora de
+            <a href="/proteina-por-alimento">proteína por alimento</a> te dice, por ejemplo,
+            cuánta pechuga son 40 g de proteína.
+          </li>
+        </ul>
+      </div>
+
+      <!-- ─────────── QUIÉN LO HA COMENTADO ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Para ampliar</div>
+        <h2 class="cs-title">Quién habla de esto</h2>
+        <p class="cs-text">
+          El autor principal, Jorn Trommelen, ya habló de cuánta proteína tomar al día y por
+          comida en el
+          <a href={S.podcast} target="_blank" rel="noopener">episodio 34 del pódcast de Jeff
+          Nippard</a> («All About Protein», en inglés). Es de 2018, cinco años antes de este
+          estudio, así que sirve para entender de dónde venía el debate, no sus resultados.
+        </p>
+      </div>
+
+      <Fuentes fuentes={fuentes} />
+
+      <div class="content-section">
+        <div class="cs-tag">Preguntas frecuentes</div>
+        <h2 class="cs-title">Preguntas frecuentes</h2>
+        {
+          faq.map((f) => (
+            <div class="faq-item">
+              <div class="faq-q">{f.p}</div>
+              <div class="faq-a">{f.r}</div>
+            </div>
+          ))
+        }
+      </div>
+
+      <p class="cs-text" style="margin:2rem 0">
+        <a href="/estudios">← Más estudios explicados</a>
+      </p>
+    </div>
+  </main>
+</Base>
