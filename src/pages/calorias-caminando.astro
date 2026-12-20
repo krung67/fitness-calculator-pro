@@ -1,0 +1,333 @@
+---
+/**
+ * Calculadora de calorías quemadas caminando.
+ *
+ * Elegida por demanda: Google sugiere «cuantas calorias quemo caminando
+ * 1 hora / 10000 pasos / 30 minutos / 5 km» y «calculadora calorias quemadas
+ * andando / pasos» (sugerencias consultadas el 20 dic 2026). Y completa una
+ * pieza que faltaba: la guía del déficit y la de por qué no bajo de peso
+ * recomiendan subir los pasos, pero no había forma de traducirlos a calorías.
+ *
+ * Fuente: 2024 Adult Compendium of Physical Activities (Herrmann et al.), los
+ * valores MET de caminar en llano y superficie firme, consultados en
+ * pacompendium.com el 20 dic 2026. kcal = MET × kg × horas.
+ *
+ * Lo propio: separa las calorías TOTALES de las EXTRA (restando el MET de
+ * reposo), que son las que de verdad se suman al déficit. Casi todas las
+ * calculadoras dan solo las totales y así la caminata parece valer más.
+ */
+import Base from '../layouts/Base.astro';
+import Fuentes, { type Fuente } from '../components/Fuentes.astro';
+import { SITE } from '../config/site';
+
+/** Ritmos: velocidad representativa del tramo y su MET (código del Compendio 2024). */
+const RITMOS = [
+  { id: 'lento', texto: 'Lento — paseo, 3,2-3,9 km/h', kmh: 3.5, met: 2.8, codigo: '17152' },
+  { id: 'tranquilo', texto: 'Tranquilo — unos 4 km/h', kmh: 4.0, met: 3.0, codigo: '17170' },
+  { id: 'normal', texto: 'Normal — 4,5-5,5 km/h', kmh: 5.0, met: 3.8, codigo: '17190' },
+  { id: 'rapido', texto: 'Rápido — 5,6-6,3 km/h', kmh: 6.0, met: 4.8, codigo: '17200' },
+  { id: 'muyrapido', texto: 'Muy rápido — 6,4-7,1 km/h', kmh: 6.7, met: 5.5, codigo: '17220' },
+  { id: 'marcha', texto: 'Marcha — 7,2-7,9 km/h', kmh: 7.5, met: 7.0, codigo: '17230' },
+];
+
+const S = {
+  compendio: 'https://pubmed.ncbi.nlm.nih.gov/38242596/',
+  web: 'https://pacompendium.com/walking/',
+};
+
+const fuentes: Fuente[] = [
+  { autores: 'Herrmann SD, Willis EA, Ainsworth BE, et al.', anio: 2024, titulo: '2024 Adult Compendium of Physical Activities: A third update of the energy costs of human activities', publicacion: 'Journal of Sport and Health Science', url: S.compendio },
+  { autores: 'Compendium of Physical Activities', anio: 'Consultado el 20 de diciembre de 2026', titulo: 'Walking: valores MET por velocidad (códigos 17152, 17170, 17190, 17200, 17220 y 17230)', publicacion: 'pacompendium.com', url: S.web },
+];
+
+const introFuentes =
+  'Los valores MET son los del <strong>Compendio de Actividades Físicas de 2024</strong>, la referencia que usan los investigadores para estimar el gasto de cada actividad, medidos en adultos de 19 a 59 años. La fórmula, kcal = MET × peso × horas, es la estándar. Lo que añadimos nosotros es separar las calorías extra de las totales y pasar de pasos a distancia con tu propia zancada.';
+
+const faq = [
+  {
+    p: '¿Cuántas calorías quemo caminando una hora?',
+    r: 'Una persona de 70 kg a ritmo normal (unos 5 km/h) gasta unas 266 kcal en una hora, según los valores del Compendio de Actividades Físicas. De ellas, unas 196 son extra: las otras las habría gastado igualmente sin moverse. Cuanto más pesas y más rápido vas, más gastas.',
+  },
+  {
+    p: '¿Cuántas calorías son 10.000 pasos?',
+    r: 'Con una zancada de 75 cm, 10.000 pasos son 7,5 km. Para 70 kg a ritmo normal, unas 400 kcal en total y unas 295 extra. Depende mucho de tu zancada y de tu peso: mide tu paso y ponlo en la calculadora.',
+  },
+  {
+    p: '¿Cuántas calorías quemo caminando 30 minutos?',
+    r: 'Para 70 kg a ritmo normal, unas 133 kcal en total y unas 98 extra. A paso rápido (5,6-6,3 km/h) sube a unas 168 kcal totales.',
+  },
+  {
+    p: '¿Qué diferencia hay entre calorías totales y extra?',
+    r: 'Las totales incluyen lo que tu cuerpo gasta solo por estar vivo, que gastarías igual sentado. Las extra son las que añade la caminata. Si quieres saber cuánto suma a tu déficit, mira las extra.',
+  },
+  {
+    p: '¿Caminar sirve para perder grasa?',
+    r: 'Sí, y es de las formas más fáciles de sostener porque apenas da hambre ni cansa para entrenar. Subir 3.000 pasos diarios a ritmo normal, con 75 cm de zancada, añade unas 70 kcal extra al día si pesas 55 kg y unas 125 si pesas 100 kg: entre un tercio y más de la mitad de un déficit suave de 200 kcal, sin quitar comida.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de calorías quemadas caminando',
+    url: `${SITE.url}/calorias-caminando`,
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Cualquiera (navegador web)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    inLanguage: 'es-ES',
+    author: { '@id': `${SITE.url}/#persona` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.p,
+      acceptedAnswer: { '@type': 'Answer', text: f.r },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Calculadoras', item: `${SITE.url}/calculadoras` },
+      { '@type': 'ListItem', position: 3, name: 'Calorías caminando', item: `${SITE.url}/calorias-caminando` },
+    ],
+  },
+];
+---
+
+<Base
+  title="Calorías Quemadas Caminando: por Pasos, Tiempo o Kilómetros"
+  description="Cuántas calorías quemas caminando 30 minutos, una hora, 5 km o 10.000 pasos según tu peso y tu ritmo. Con los valores del Compendio de Actividades Físicas 2024."
+  schema={schema}
+>
+  <div class="hero hero-sm">
+    <div class="hero-glow"></div>
+    <div class="site-badge">Gasto calórico</div>
+    <h1>Calorías caminando</h1>
+    <p class="hero-sub">
+      Lo que quemas por pasos, por tiempo o por kilómetros — y cuántas de esas calorías se
+      suman de verdad a tu déficit.
+    </p>
+  </div>
+
+  <main id="contenido">
+    <div class="wrap">
+      <div style="padding:2.5rem 0 1rem">
+        <p class="sec-label">Tu caminata</p>
+        <h2 class="sec-title">Calcula lo que quemas</h2>
+
+        <div class="fgrid">
+          <div class="field">
+            <label for="ccPeso">Tu peso (kg)</label>
+            <input type="number" id="ccPeso" placeholder="70" min="35" max="250" step="0.1" />
+          </div>
+          <div class="field">
+            <label for="ccRitmo">Ritmo</label>
+            <select id="ccRitmo">
+              {RITMOS.map((r) => <option value={r.id} selected={r.id === 'normal'}>{r.texto}</option>)}
+            </select>
+          </div>
+          <div class="field">
+            <label for="ccModo">Quiero calcularlo por</label>
+            <select id="ccModo">
+              <option value="pasos">Pasos</option>
+              <option value="min">Tiempo (minutos)</option>
+              <option value="km">Distancia (km)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ccCantidad" id="ccCantidadEtq">Pasos</label>
+            <input type="number" id="ccCantidad" value="10000" min="1" max="100000" step="1" />
+          </div>
+          <div class="field" id="ccZancadaCampo">
+            <label for="ccZancada">Longitud de tu paso (cm)</label>
+            <input type="number" id="ccZancada" value="75" min="40" max="120" step="1" />
+          </div>
+        </div>
+
+        <button class="btn-main" id="ccBtn" type="button">Calcular</button>
+
+        <div class="rcard" id="ccRes" aria-live="polite">
+          <div class="rc-label" id="ccEtq">—</div>
+          <div class="rc-big" id="ccValor">—</div>
+          <div class="rc-desc" id="ccDesc"></div>
+          <div class="tip" id="ccExtra" style="margin-top:1rem"></div>
+
+          <table class="tabla-legal" style="margin-top:1.4rem">
+            <caption class="cs-text" style="text-align:left;margin-bottom:.4rem" id="ccTablaTit">
+              Referencias a tu peso y tu ritmo
+            </caption>
+            <thead>
+              <tr><th>Caminata</th><th>Calorías totales</th><th>Calorías extra</th></tr>
+            </thead>
+            <tbody id="ccTabla"></tbody>
+          </table>
+        </div>
+
+        <p class="cs-text" style="margin-top:1.5rem">
+          ¿Quieres saber cuánto te acercan esos pasos a tu objetivo? Usa la
+          <a href="/calculadora-deficit-calorico" style="color:var(--lime)">calculadora de
+          déficit calórico</a>.
+        </p>
+      </div>
+
+      <!-- ─────────── CÓMO SE CALCULA ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">El cálculo</div>
+        <h2 class="cs-title">Cómo se calculan las calorías al caminar</h2>
+        <p class="cs-text">
+          Cada actividad tiene un valor <strong>MET</strong>: cuántas veces más energía gasta
+          que estar sentado en reposo, que vale 1. El
+          <a href={S.compendio} target="_blank" rel="noopener">Compendio de Actividades
+          Físicas de 2024</a> recoge los valores medidos en laboratorio para cientos de
+          actividades, y para caminar en llano depende sobre todo de la velocidad:
+        </p>
+        <table class="tabla-legal">
+          <thead><tr><th>Ritmo</th><th>Velocidad</th><th>MET</th></tr></thead>
+          <tbody>
+            {RITMOS.map((r) => (
+              <tr><td>{r.texto.split(' — ')[0]}</td><td>{r.texto.split(' — ')[1]}</td><td><strong>{r.met.toLocaleString('es-ES')}</strong></td></tr>
+            ))}
+          </tbody>
+        </table>
+        <div class="cs-highlight">
+          <strong>Calorías totales</strong> = MET × peso (kg) × horas<br />
+          <strong>Calorías extra</strong> = (MET − 1) × peso (kg) × horas
+        </div>
+        <p class="cs-text">
+          Ejemplo: 70 kg caminando una hora a ritmo normal (3,8 MET) son 3,8 × 70 × 1 =
+          <strong>266 kcal</strong> en total, de las que <strong>196</strong> son extra.
+        </p>
+      </div>
+
+      <!-- ─────────── TOTALES Y EXTRA ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Lo que añadimos</div>
+        <h2 class="cs-title">Totales y extra: la diferencia que casi nadie te cuenta</h2>
+        <p class="cs-text">
+          Las calorías totales incluyen lo que tu cuerpo gasta solo por estar vivo: si en vez
+          de caminar una hora te quedas sentado, también gastas alrededor de 1 MET. Ese
+          gasto ya está dentro de tu metabolismo basal, así que <strong>lo que la caminata
+          añade a tu déficit son las calorías extra</strong>, no las totales. Con un ritmo
+          normal, la diferencia es de más de una cuarta parte.
+        </p>
+        <p class="cs-text">
+          Por eso esta calculadora te da las dos cifras. La mayoría solo enseña la total, y
+          así la caminata parece «valer» más de lo que suma en realidad.
+        </p>
+      </div>
+
+      <!-- ─────────── PASOS ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Pasos</div>
+        <h2 class="cs-title">De pasos a kilómetros: mide tu zancada</h2>
+        <p class="cs-text">
+          Los pasos no tienen un gasto fijo: depende de cuánto mide cada uno. Para pasarlos a
+          distancia hace falta la longitud de tu paso, y la forma más fiable es medirla:
+          <strong>camina 10 pasos normales, mide la distancia en centímetros y divídela entre
+          10</strong>. La calculadora parte de 75 cm, pero si tu paso es de 65, 10.000 pasos
+          son 6,5 km y no 7,5.
+        </p>
+      </div>
+
+      <!-- ─────────── PARA PERDER GRASA ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Para qué sirve</div>
+        <h2 class="cs-title">Caminar para perder grasa</h2>
+        <p class="cs-text">
+          Caminar no quema tanto como correr, pero tiene dos ventajas: apenas da hambre y no
+          te quita fuerza para entrenar. Por eso, cuando una definición se estanca, en
+          <a href="/guias/deficit-calorico-como-calcularlo">la guía del déficit</a>
+          recomendamos subir los pasos antes que recortar comida. Con esta calculadora puedes
+          ver cuánto suma: 3.000 pasos más al día, a ritmo normal y con 75 cm de zancada,
+          son unos 2,25 km y, para 70 kg, unas 88 kcal extra diarias.
+        </p>
+      </div>
+
+      <Fuentes fuentes={fuentes} intro={introFuentes} />
+
+      <div class="content-section">
+        <div class="cs-tag">Preguntas frecuentes</div>
+        <h2 class="cs-title">Preguntas frecuentes</h2>
+        {
+          faq.map((f) => (
+            <div class="faq-item">
+              <div class="faq-q">{f.p}</div>
+              <div class="faq-a">{f.r}</div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="content-section">
+        <p class="cs-text" style="font-size:.85rem">
+          Son estimaciones medias para adultos de 19 a 59 años caminando en llano. Las cuestas,
+          el terreno blando, la carga o la forma física cambian el gasto real.
+        </p>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script is:inline define:vars={{ RITMOS }}>
+const $ = (id) => document.getElementById(id);
+const fmt = (x, d = 0) => x.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+const etiquetas = { pasos: 'Pasos', min: 'Minutos caminando', km: 'Kilómetros' };
+const porDefecto = { pasos: 10000, min: 60, km: 5 };
+$('ccModo').addEventListener('change', () => {
+  const m = $('ccModo').value;
+  $('ccCantidadEtq').textContent = etiquetas[m];
+  $('ccCantidad').value = porDefecto[m];
+  $('ccZancadaCampo').style.display = m === 'pasos' ? '' : 'none';
+});
+
+/** Horas de caminata para cada forma de medirla. */
+const horas = (modo, cantidad, kmh, zancadaCm) =>
+  modo === 'min' ? cantidad / 60 :
+  modo === 'km' ? cantidad / kmh :
+  (cantidad * zancadaCm / 100000) / kmh;
+
+$('ccBtn').addEventListener('click', () => {
+  const peso = parseFloat($('ccPeso').value);
+  const r = RITMOS.find((x) => x.id === $('ccRitmo').value);
+  const modo = $('ccModo').value;
+  const cantidad = parseFloat($('ccCantidad').value);
+  const zancada = parseFloat($('ccZancada').value) || 75;
+  $('ccRes').classList.add('show');
+
+  if (!peso || peso < 35 || peso > 250 || !cantidad || cantidad <= 0) {
+    $('ccEtq').textContent = 'Revisa los datos';
+    $('ccValor').textContent = '—';
+    $('ccDesc').textContent = 'Introduce tu peso (35-250 kg) y cuánto has caminado.';
+    $('ccExtra').textContent = '';
+    $('ccTabla').innerHTML = '';
+    return;
+  }
+
+  const h = horas(modo, cantidad, r.kmh, zancada);
+  const km = h * r.kmh;
+  const total = r.met * peso * h;
+  const extra = (r.met - 1) * peso * h;
+  const desc = modo === 'pasos' ? fmt(cantidad) + ' pasos' : modo === 'min' ? fmt(cantidad) + ' minutos' : fmt(cantidad, cantidad % 1 ? 1 : 0) + ' km';
+
+  $('ccEtq').textContent = desc + ' a ritmo ' + r.texto.split(' — ')[0].toLowerCase();
+  $('ccValor').textContent = fmt(total) + ' kcal';
+  $('ccDesc').textContent = 'Son unos ' + fmt(km, 1) + ' km en ' + (h < 1 ? fmt(h * 60) + ' minutos' : fmt(h, 1).replace(',0', '') + ' h') +
+    ', con ' + String(r.met).replace('.', ',') + ' MET (Compendio 2024, código ' + r.codigo + ').';
+  $('ccExtra').innerHTML = '<strong>' + fmt(extra) + ' kcal extra</strong>: las que se suman a tu déficit. Las otras ' +
+    fmt(total - extra) + ' las habrías gastado igual sin moverte.';
+
+  const refs = [
+    ['30 minutos', 0.5], ['1 hora', 1], ['5 km', 5 / r.kmh],
+    ['10.000 pasos (con tu zancada)', (10000 * zancada / 100000) / r.kmh],
+  ];
+  $('ccTablaTit').textContent = 'Referencias para ' + fmt(peso, peso % 1 ? 1 : 0) + ' kg a ritmo ' + r.texto.split(' — ')[0].toLowerCase();
+  $('ccTabla').innerHTML = refs.map(([t, hh]) =>
+    '<tr><td>' + t + '</td><td><strong>' + fmt(r.met * peso * hh) + ' kcal</strong></td><td>' + fmt((r.met - 1) * peso * hh) + ' kcal</td></tr>').join('');
+});
+</script>
