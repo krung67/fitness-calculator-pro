@@ -34,7 +34,7 @@ Descartado por ahora: noticias de culturismo (exigen publicación diaria y envej
 - [x] Calculadora de calorías caminando (`/calorias-caminando`) — 20 dic 2026. MET del
       Compendio 2024; separa calorías totales y extra.
 - [ ] Repetir el estudio de precios con Eroski y Alcampo, y actualizarlo cada 3 meses.
-- [ ] Calculadora de volumen (superávit), gemela de la de déficit.
+- [x] Calculadora de volumen (superávit), gemela de la de déficit → `/calculadora-superavit-calorico` (20 dic 2026).
 - [ ] Tests tipo cuestionario (idea copiada de Fit Generation).
 - [x] Guía «¿Hacer pesas impide crecer?» (`/guias/hacer-pesas-impide-crecer`) — 20 dic 2026.
 
