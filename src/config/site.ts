@@ -135,6 +135,12 @@ export const NAV = [
   { href: '/metodo', texto: 'Método', tambien: [] as string[] },
 ] as const;
 
+/** Categorías de las guías, en el orden en que salen en /guias. */
+export const CATEGORIAS_GUIA = [
+  { nombre: 'Nutrición', intro: 'Calorías, proteína, déficit y cómo comer alrededor del entrenamiento.' },
+  { nombre: 'Entrenamiento', intro: 'Series, repeticiones, fallo y frecuencia: cuánto y cómo entrenar para ganar músculo.' },
+] as const;
+
 /**
  * Índice de guías. Fuente única: de aquí salen la página /guias, las tarjetas
  * de la portada y los enlaces entre guías. Añadir una guía es añadir una
@@ -143,6 +149,7 @@ export const NAV = [
 export const GUIAS = [
   {
     href: '/guias/cuanta-proteina-necesito-al-dia',
+    categoria: 'Nutrición',
     titulo: 'Cuánta proteína necesito al día',
     resumen:
       'Tu cifra exacta según lo que pesas y lo que entrenas, con tabla para 60, 70, 80, 90 y 100 kg. Y por qué probablemente sea menos de lo que te han dicho.',
@@ -150,6 +157,7 @@ export const GUIAS = [
   },
   {
     href: '/guias/deficit-calorico-como-calcularlo',
+    categoria: 'Nutrición',
     titulo: 'Déficit calórico: cómo calcularlo',
     resumen:
       'Cuántas calorías recortar, cómo saber si funciona, qué tocar cuando te estancas y por qué casi nadie llega al final de una definición.',
@@ -157,6 +165,7 @@ export const GUIAS = [
   },
   {
     href: '/guias/proteina-de-los-alimentos',
+    categoria: 'Nutrición',
     titulo: 'Proteína de los alimentos',
     resumen:
       'Tabla por 100 g y por unidad: huevo, pollo, atún, yogur griego… y el fallo de pesar en cocinado que descuadra los cálculos de casi todo el mundo.',
@@ -164,6 +173,7 @@ export const GUIAS = [
   },
   {
     href: '/guias/por-que-no-bajo-de-peso',
+    categoria: 'Nutrición',
     titulo: 'Por qué no bajo de peso',
     resumen:
       'Cinco causas reales ordenadas por probabilidad, cómo comprobar si tu déficit existe de verdad y qué ajustar antes de recortar más calorías.',
@@ -171,6 +181,7 @@ export const GUIAS = [
   },
   {
     href: '/guias/como-pesar-la-comida',
+    categoria: 'Nutrición',
     titulo: 'Cómo pesar la comida',
     resumen:
       'En crudo o cocinado, qué merece la pena pesar y qué no, y cómo calcular con la mano cuando comes fuera de casa.',
@@ -178,6 +189,7 @@ export const GUIAS = [
   },
   {
     href: '/guias/recomposicion-corporal',
+    categoria: 'Nutrición',
     titulo: 'Recomposición corporal',
     resumen:
       'Perder grasa y ganar músculo a la vez: cuándo funciona de verdad, cómo estructurarlo y por qué la báscula no sirve para medirlo.',
@@ -185,6 +197,7 @@ export const GUIAS = [
   },
   {
     href: '/guias/volumen-limpio',
+    categoria: 'Nutrición',
     titulo: 'Volumen limpio',
     resumen:
       'Cuántas calorías comer para ganar músculo sin acumular grasa, la diferencia real con el volumen sucio y cuándo hay que cortar.',
@@ -192,6 +205,7 @@ export const GUIAS = [
   },
   {
     href: '/guias/cuantas-calorias-necesito-al-dia',
+    categoria: 'Nutrición',
     titulo: 'Cuántas calorías necesito al día',
     resumen:
       'Tu cifra según peso, altura y actividad, con tabla por perfiles. La diferencia entre BMR y mantenimiento, y por qué ninguna fórmula acierta sin comprobarla.',
@@ -199,6 +213,7 @@ export const GUIAS = [
   },
   {
     href: '/guias/como-empezar-en-el-gimnasio',
+    categoria: 'Entrenamiento',
     titulo: 'Cómo empezar en el gimnasio',
     resumen:
       'Expectativas realistas mes a mes, cómo comer desde el primer día y los cinco errores que hacen abandonar en tres semanas.',
@@ -206,6 +221,7 @@ export const GUIAS = [
   },
   {
     href: '/guias/que-comer-antes-de-entrenar',
+    categoria: 'Nutrición',
     titulo: 'Qué comer antes de entrenar',
     resumen:
       'Qué comer y cuánto tiempo antes según la hora de tu sesión, con ejemplos concretos, qué evitar y si merece la pena entrenar en ayunas.',
@@ -213,6 +229,7 @@ export const GUIAS = [
   },
   {
     href: '/guias/suplementos-que-merecen-la-pena',
+    categoria: 'Nutrición',
     titulo: 'Suplementos que merecen la pena',
     resumen:
       'Cuánta creatina tomar al día, cuánta proteína en polvo, cuánto omega 3 y si sirven los multivitamínicos. Con las dosis exactas y los mitos desmontados.',
@@ -220,6 +237,7 @@ export const GUIAS = [
   },
   {
     href: '/guias/que-comer-despues-de-entrenar',
+    categoria: 'Nutrición',
     titulo: 'Qué comer después de entrenar',
     resumen:
       'Proteína y carbohidratos, sin prisas: por qué la ventana anabólica de 30 minutos es un mito y cuánto margen tienes en realidad.',
@@ -231,6 +249,7 @@ export const GUIAS = [
   // la que menos contenido de entrenamiento tenia alrededor.
   {
     href: '/guias/cuantas-series-por-musculo',
+    categoria: 'Entrenamiento',
     titulo: 'Cuántas series por músculo a la semana',
     resumen:
       'Dos series por ejercicio, tres si priorizas, y cinco días como techo. El criterio no es cuánto aguantas, sino de cuánto te recuperas.',
@@ -238,6 +257,7 @@ export const GUIAS = [
   },
   {
     href: '/guias/cuantas-repeticiones-para-ganar-musculo',
+    categoria: 'Entrenamiento',
     titulo: 'Cuántas repeticiones para ganar músculo',
     resumen:
       'El rango de 6 a 14 y por qué funciona: qué te cuesta bajar de ahí con cargas altas y por qué por encima cuesta medir la intensidad.',
@@ -245,6 +265,7 @@ export const GUIAS = [
   },
   {
     href: '/guias/entrenar-al-fallo-o-dejar-repeticiones',
+    categoria: 'Entrenamiento',
     titulo: 'Entrenar al fallo o dejar repeticiones',
     resumen:
       'La variable que más pesa. Por qué un principiante debe ir al fallo y en qué ejercicios conviene quedarse en RIR 1.',
@@ -252,6 +273,7 @@ export const GUIAS = [
   },
   {
     href: '/guias/cuantas-veces-entrenar-cada-musculo',
+    categoria: 'Entrenamiento',
     titulo: 'Cuántas veces entrenar cada músculo',
     resumen:
       'Frecuencia 2 como objetivo y por qué una vez por semana desaprovecha media semana. Qué rutina elegir según los días que tengas.',
@@ -259,6 +281,7 @@ export const GUIAS = [
   },
   {
     href: '/guias/cuanto-tarda-en-notarse-el-gimnasio',
+    categoria: 'Entrenamiento',
     titulo: 'Cuánto tarda en notarse el gimnasio',
     resumen:
       'Qué se nota a las dos semanas, al mes, a los tres meses y a los seis. Y qué revisar si a los tres meses no ves nada.',

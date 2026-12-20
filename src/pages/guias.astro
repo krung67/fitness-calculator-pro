@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE, GUIAS } from '../config/site';
+import { SITE, GUIAS, CATEGORIAS_GUIA } from '../config/site';
 
 const schema = [
   {
@@ -49,17 +49,23 @@ const schema = [
 
   <main id="contenido">
     <div class="wrap" style="padding-top:2.5rem;padding-bottom:1rem">
-      <div class="prod-grid">
-        {
-          GUIAS.map((g) => (
-            <a href={g.href} class="prod-card" style="padding:1.4rem">
-              <div class="prod-icon">{g.icono}</div>
-              <div class="prod-name" style="font-size:0.95rem;margin-bottom:8px">{g.titulo}</div>
-              <div class="cs-text" style="font-size:0.8rem;margin:0">{g.resumen}</div>
-            </a>
-          ))
-        }
-      </div>
+      {
+        CATEGORIAS_GUIA.map((cat) => (
+          <section style="margin-bottom:2.5rem">
+            <h2 class="sec-label" style="margin-bottom:4px">{cat.nombre}</h2>
+            <p class="cs-text" style="margin:0 0 1rem">{cat.intro}</p>
+            <div class="prod-grid">
+              {GUIAS.filter((g) => g.categoria === cat.nombre).map((g) => (
+                <a href={g.href} class="prod-card" style="padding:1.4rem">
+                  <div class="prod-icon">{g.icono}</div>
+                  <div class="prod-name" style="font-size:0.95rem;margin-bottom:8px">{g.titulo}</div>
+                  <div class="cs-text" style="font-size:0.8rem;margin:0">{g.resumen}</div>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))
+      }
 
       <!-- ─────────── POR DÓNDE EMPEZAR ─────────── -->
       <div class="content-section" style="margin-top:3rem">

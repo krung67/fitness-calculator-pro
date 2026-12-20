@@ -3,6 +3,17 @@ import Base from '../layouts/Base.astro';
 import Fuentes, { type Fuente } from '../components/Fuentes.astro';
 import { SITE, GUIAS, CALCULADORAS } from '../config/site';
 
+// La portada ya no lista las 17 guías: enseña las seis con más impresiones en
+// Search Console (sep-dic 2026) y enlaza al índice completo, que las agrupa.
+const GUIAS_PORTADA = [
+  '/guias/proteina-de-los-alimentos',
+  '/guias/deficit-calorico-como-calcularlo',
+  '/guias/como-pesar-la-comida',
+  '/guias/por-que-no-bajo-de-peso',
+  '/guias/volumen-limpio',
+  '/guias/cuantas-calorias-necesito-al-dia',
+];
+
 const fuentes: Fuente[] = [
   { autores: 'Mifflin MD, St Jeor ST, Hill LA, et al.', anio: 1990, titulo: 'A new predictive equation for resting energy expenditure in healthy individuals', publicacion: 'The American Journal of Clinical Nutrition', url: 'https://pubmed.ncbi.nlm.nih.gov/2305711/' },
   { autores: 'Frankenfield D, Roth-Yousey L, Compher C', anio: 2005, titulo: 'Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: a systematic review', publicacion: 'Journal of the American Dietetic Association', url: 'https://pubmed.ncbi.nlm.nih.gov/15883556/' },
@@ -422,11 +433,11 @@ const schema = [
       <!-- GUÍAS -->
       <div style="margin-top:3rem">
         <p class="sec-label" style="margin-bottom:8px">
-          <a href="/guias" style="color:var(--muted)">Guías →</a>
+          <a href="/guias" style="color:var(--muted)">Guías más leídas →</a>
         </p>
         <div class="prod-grid">
           {
-            GUIAS.map((g) => (
+            GUIAS.filter((g) => GUIAS_PORTADA.includes(g.href)).map((g) => (
               <a href={g.href} class="prod-card">
                 <div class="prod-icon">{g.icono}</div>
                 <div class="prod-name">{g.titulo}</div>
@@ -435,6 +446,9 @@ const schema = [
             ))
           }
         </div>
+        <p class="cs-text" style="margin-top:1rem">
+          <a href="/guias" style="color:var(--lime)">Ver las {GUIAS.length} guías de nutrición y entrenamiento →</a>
+        </p>
       </div>
 
       <!-- PRODUCTOS · enlaces de afiliado de Amazon -->
