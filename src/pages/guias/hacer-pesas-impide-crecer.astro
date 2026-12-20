@@ -1,0 +1,249 @@
+---
+/**
+ * ¿Hacer pesas impide crecer?
+ *
+ * Mito aportado por Enrique en la entrevista del 19 ago 2026, que pidió
+ * verificar. Demanda en sugerencias de Google (20 dic 2026): «hacer pesas a los
+ * 14 años detiene mi crecimiento», «es malo hacer pesas a los 14 años», «el
+ * gimnasio te hace bajar de estatura», «las pesas no dejan crecer».
+ *
+ * Fuentes leídas en PubMed el 20 dic 2026 (resúmenes) y en la nota oficial de
+ * la AAP. Ojo al citar: la AAP no habla de estatura en su nota; lo de la
+ * estatura sale de Malina (2006). Y Milone (2013) dice expresamente que no hay
+ * datos a largo plazo sobre los cartílagos: se cuenta tal cual.
+ */
+import Base from '../../layouts/Base.astro';
+import Autoria from '../../components/Autoria.astro';
+import Fuentes, { type Fuente } from '../../components/Fuentes.astro';
+import { SITE } from '../../config/site';
+
+const ACTUALIZADO = '2026-12-20';
+
+const S = {
+  malina: 'https://pubmed.ncbi.nlm.nih.gov/17119361/',
+  milone: 'https://pubmed.ncbi.nlm.nih.gov/24393806/',
+  aap: 'https://pubmed.ncbi.nlm.nih.gov/32457216/',
+  aapNota: 'https://www.healthychildren.org/English/news/Pages/Guidance-on-Resistance-Training-for-Children.aspx',
+};
+
+const fuentes: Fuente[] = [
+  { autores: 'Malina RM', anio: 2006, titulo: 'Weight training in youth—growth, maturation, and safety: an evidence-based review', publicacion: 'Clinical Journal of Sport Medicine', url: S.malina },
+  { autores: 'Milone MT, Bernstein J, Freedman KB, Tjoumakaris F', anio: 2013, titulo: 'There is no need to avoid resistance training (weight lifting) until physeal closure', publicacion: 'The Physician and Sportsmedicine', url: S.milone },
+  { autores: 'Stricker PR, Faigenbaum AD, McCambridge TM; Consejo de Medicina Deportiva de la Academia Americana de Pediatría', anio: 2020, titulo: 'Resistance Training for Children and Adolescents', publicacion: 'Pediatrics', url: S.aap },
+];
+
+const faq = [
+  {
+    p: '¿Hacer pesas a los 14 años detiene el crecimiento?',
+    r: 'No hay pruebas de que lo haga. Una revisión de 22 estudios con chicos y chicas prepúberes y en el inicio de la adolescencia encontró que los programas de entrenamiento con pesas no influyeron en su crecimiento en altura (Malina, 2006). La condición que se repite en los estudios es que el entrenamiento esté bien supervisado.',
+  },
+  {
+    p: '¿El gimnasio te hace bajar de estatura?',
+    r: 'No hay estudios que lo muestren. En la revisión de 22 estudios de Malina (2006), los programas de entrenamiento con pesas no influyeron en el crecimiento en altura de los participantes, que estaban en plena etapa de crecimiento.',
+  },
+  {
+    p: '¿Qué pasa con los cartílagos de crecimiento?',
+    r: 'Son la zona más débil del hueso en crecimiento, y por eso preocupan. Los datos indican que los programas de pesas bien supervisados no aumentan el riesgo de lesión aguda, aunque la propia revisión que lo concluye reconoce que no hay estudios sobre sus efectos a muy largo plazo (Milone et al., 2013). Las lesiones aparecen sobre todo con malas técnicas, cargas máximas sin control o accidentes con el material.',
+  },
+  {
+    p: '¿A qué edad se puede empezar a hacer pesas?',
+    r: 'Según la Academia Americana de Pediatría, los niños pueden ganar fuerza desde los 5 años con ejercicios como saltos, y no es solo la edad lo que decide, sino la experiencia y la técnica de cada uno. Otra cosa es la edad mínima para apuntarse a un gimnasio, que la fija cada centro.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: '¿Hacer pesas impide crecer? Lo que dicen los estudios',
+    description: 'Si entrenar con pesas en la adolescencia frena el crecimiento, qué pasa con los cartílagos de crecimiento y cómo empezar con seguridad.',
+    inLanguage: 'es-ES',
+    author: { '@id': `${SITE.url}/#persona` },
+    publisher: { '@id': `${SITE.url}/#persona` },
+    mainEntityOfPage: `${SITE.url}/guias/hacer-pesas-impide-crecer`,
+    datePublished: ACTUALIZADO,
+    dateModified: ACTUALIZADO,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.p,
+      acceptedAnswer: { '@type': 'Answer', text: f.r },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Guías', item: `${SITE.url}/guias` },
+      { '@type': 'ListItem', position: 3, name: '¿Hacer pesas impide crecer?', item: `${SITE.url}/guias/hacer-pesas-impide-crecer` },
+    ],
+  },
+];
+---
+
+<Base
+  title="¿Hacer Pesas Impide Crecer? Lo Que Dicen los Estudios"
+  description="Si entrenar con pesas a los 13, 14 o 15 años frena el crecimiento, qué pasa con los cartílagos de crecimiento y cómo empezar sin riesgos, según la evidencia."
+  schema={schema}
+>
+  <div class="hero hero-sm">
+    <div class="hero-glow"></div>
+    <div class="site-badge">Mitos</div>
+    <h1>¿Hacer pesas impide crecer?</h1>
+    <p class="hero-sub">
+      Es uno de los mitos más repetidos del gimnasio. Qué dicen los estudios, qué no saben
+      todavía y cómo empezar bien.
+    </p>
+  </div>
+
+  <main id="contenido">
+    <div class="wrap">
+      <div class="content-section" style="border-top:none;padding-top:2.5rem">
+        <Autoria actualizado={ACTUALIZADO} />
+        <div class="cs-highlight">
+          <strong>La respuesta corta:</strong> no hay pruebas de que entrenar con pesas frene el
+          crecimiento en altura. Una revisión de 22 estudios no encontró ningún efecto. La
+          condición que se repite en todos es la misma: <strong>supervisión y buena
+          técnica</strong>.
+        </div>
+      </div>
+
+      <!-- ─────────── DE DÓNDE VIENE ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">El origen</div>
+        <h2 class="cs-title">De dónde sale el mito</h2>
+        <p class="cs-text">
+          Mientras crecemos, los huesos largos se alargan desde unas zonas de cartílago cerca
+          de sus extremos: los <strong>cartílagos de crecimiento</strong> o fisis. Son más
+          débiles que el hueso que los rodea, así que una fuerza que a un adulto no le haría
+          nada puede lesionarlos
+          (<a href={S.milone} target="_blank" rel="noopener">Milone et al., 2013</a>).
+        </p>
+        <p class="cs-text">
+          De ahí salió la idea: si cargas peso, dañas el cartílago y dejas de crecer. Suena
+          lógico, y durante años se recomendó esperar a que terminara el crecimiento para
+          empezar con pesas. Pero una cosa es que el cartílago sea más frágil y otra que
+          entrenar con cargas bien elegidas lo dañe.
+        </p>
+      </div>
+
+      <!-- ─────────── LO QUE DICEN LOS ESTUDIOS ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">La evidencia</div>
+        <h2 class="cs-title">Lo que dicen los estudios</h2>
+        <h3 class="cs-h3">Sobre la estatura</h3>
+        <p class="cs-text">
+          <a href={S.malina} target="_blank" rel="noopener">Malina (2006)</a> revisó 22
+          estudios con programas de pesas y máquinas en chicos y chicas prepúberes y en el
+          inicio de la adolescencia, la mayoría de 8 a 12 semanas y de 2 o 3 días por semana.
+          Su conclusión: los programas <strong>no influyeron en el crecimiento en altura ni en
+          el peso</strong>, mejoraron claramente la fuerza y, con supervisión y pocos alumnos
+          por monitor, fueron relativamente seguros.
+        </p>
+        <h3 class="cs-h3">Sobre las lesiones</h3>
+        <p class="cs-text">
+          En esa misma revisión, solo 10 estudios registraron las lesiones de forma
+          sistemática, y entre todos sumaron tres. Por su parte,
+          <a href={S.milone} target="_blank" rel="noopener">Milone y colaboradores (2013)</a>
+          preguntaron a 500 expertos en medicina deportiva si había que evitar las pesas hasta
+          que se cerraran los cartílagos, y la respuesta mayoritaria fue que esa afirmación es
+          «muy probablemente falsa». Al revisar la literatura, concluyeron que los programas
+          supervisados <strong>no se asocian a más riesgo de lesión aguda</strong>.
+        </p>
+        <h3 class="cs-h3">Lo que todavía no se sabe</h3>
+        <p class="cs-text">
+          Para ser honestos con los datos: esa misma revisión reconoce que la literatura
+          <strong>no dice nada sobre los efectos a muy largo plazo</strong> de las pesas en los
+          cartílagos de crecimiento. No hay pruebas de daño, pero tampoco estudios que hayan
+          seguido a esos chicos durante décadas. Es una razón más para hacerlo bien, no para
+          no hacerlo.
+        </p>
+      </div>
+
+      <!-- ─────────── CÓMO EMPEZAR ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">En la práctica</div>
+        <h2 class="cs-title">Cómo empezar con seguridad si aún estás creciendo</h2>
+        <p class="cs-text">
+          La Academia Americana de Pediatría publicó en 2020 su
+          <a href={S.aap} target="_blank" rel="noopener">informe sobre entrenamiento de fuerza
+          en niños y adolescentes</a>. Según su
+          <a href={S.aapNota} target="_blank" rel="noopener">nota oficial</a>, los niños de
+          cualquier edad pueden beneficiarse del entrenamiento de fuerza con la supervisión
+          adecuada, e insiste en la técnica correcta. Traducido a la práctica:
+        </p>
+        <ul style="padding-left:1.2rem;margin-bottom:1rem">
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Con alguien que sepa al lado</strong>, sobre todo al principio: un
+            entrenador, un profesor de educación física o el monitor del gimnasio.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Primero la técnica, luego el peso.</strong> Aprende los movimientos con poca
+            carga y sube cuando los hagas bien.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Nada de probar tu máximo a solas.</strong> Para saber cuánto levantas no
+            hace falta arriesgarse: se puede estimar con una serie de varias repeticiones,
+            como hace la <a href="/calculadora-rm">calculadora de 1RM</a>.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Calentar antes</strong> y parar si algo duele de forma distinta a las
+            agujetas.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Revisión médica antes de empezar</strong> si hay hipertensión no
+            controlada, epilepsia no controlada, problemas de corazón o tratamientos de
+            quimioterapia, como recomienda la AAP.
+          </li>
+        </ul>
+        <p class="cs-text">
+          No hace falta un plan complicado. Lo que funciona para empezar está en
+          <a href="/guias/como-empezar-en-el-gimnasio">cómo empezar en el gimnasio</a>, y
+          cuántas series y repeticiones hacer, en
+          <a href="/guias/cuantas-series-por-musculo">cuántas series por músculo</a>.
+        </p>
+      </div>
+
+      <!-- ─────────── LA EDAD ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">La edad</div>
+        <h2 class="cs-title">¿A qué edad se puede ir al gimnasio?</h2>
+        <p class="cs-text">
+          Hay dos preguntas distintas. La <strong>edad mínima para apuntarte</strong> la pone
+          cada gimnasio, y muchos piden autorización de los padres a los menores. La edad a
+          la que <strong>tu cuerpo puede entrenar fuerza</strong> es mucho más baja: la AAP
+          recuerda que los niños pueden ganar fuerza desde los 5 años con ejercicios como
+          saltos, y que no decide solo la edad, sino la experiencia de cada uno. Alguien de
+          14 años que lleva dos entrenando con técnica tiene más «edad de entrenamiento» que
+          un adulto que empieza hoy.
+        </p>
+      </div>
+
+      <Fuentes fuentes={fuentes} />
+
+      <div class="content-section">
+        <div class="cs-tag">Preguntas frecuentes</div>
+        <h2 class="cs-title">Preguntas frecuentes</h2>
+        {
+          faq.map((f) => (
+            <div class="faq-item">
+              <div class="faq-q">{f.p}</div>
+              <div class="faq-a">{f.r}</div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="content-section">
+        <p class="cs-text" style="font-size:.85rem">
+          ⚠️ Esta guía es divulgativa. Si eres menor y vas a empezar a entrenar, hazlo con
+          supervisión, y ante cualquier duda de salud consulta con tu pediatra o tu médico.
+        </p>
+      </div>
+    </div>
+  </main>
+</Base>

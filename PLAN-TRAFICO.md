@@ -25,8 +25,17 @@ Descartado por ahora: noticias de culturismo (exigen publicación diaria y envej
 ## Fase 1 — Herramientas
 - [x] Calculadora de 1RM (`/calculadora-rm`) — publicada el 6 nov 2026.: Epley, Brzycki, opción por RIR, tabla de
       porcentajes, aviso de precisión >10 repeticiones (Mayhew 2008).
-- [ ] Calculadora de coste de proteína (`/coste-proteina`): precios reales de España
-      (Mercadona, Eroski, Alcampo) + modo «mete tus precios» para Latinoamérica.
+- [x] Coste de proteína — hecho el 20 dic 2026 en dos piezas: modo «mete tus precios»
+      dentro de `/proteina-por-alimento`, y estudio con datos propios de Mercadona en
+      `/guias/proteina-mas-barata` (precio real + proteína de la etiqueta de cada envase).
+- [x] Calculadora de déficit calórico (`/calculadora-deficit-calorico`) — 20 dic 2026.
+      Mayor grupo de búsquedas del sitio; proyección semanal recalculando el mantenimiento.
+- [x] Calculadora de proteína por alimento (`/proteina-por-alimento`) — 20 dic 2026.
+- [x] Calculadora de calorías caminando (`/calorias-caminando`) — 20 dic 2026. MET del
+      Compendio 2024; separa calorías totales y extra.
+- [ ] Repetir el estudio de precios con Eroski y Alcampo, y actualizarlo cada 3 meses.
+- [ ] Calculadora de volumen (superávit), gemela de la de déficit.
+- [ ] Tests tipo cuestionario (idea copiada de Fit Generation).
 
 ## Fase 2 — Guías de alta demanda
 - [ ] Creatina: para qué sirve, cuánta, en mujeres, cuál comprar.
@@ -38,6 +47,15 @@ Descartado por ahora: noticias de culturismo (exigen publicación diaria y envej
 - [ ] Sentadilla (búlgara, goblet, hack).
 - [ ] Peso muerto (convencional, rumano).
 
+## Diagnóstico del 20 dic 2026
+La actualización principal de Google del 10-24 nov 2026 hundió el sitio: impresiones
+diarias de ~290 a 40-60 y posiciones de ~10-15 a ~27-30 (técnico descartado). En
+consultas de salud Google prefiere clínicas, organismos y nutricionistas colegiados.
+Prioridad nueva: **un revisor con titulación** (el preparador de Enrique) y contenido con
+datos propios. Estrategia completa fuera del repo: `../ESTRATEGIA-DIC-2026.md`.
+
 ## Hecho
+- 20 dic 2026: menú de 7 a 5 botones con «Guías», `/calculadoras`, guías por categorías,
+  portada con 6 guías destacadas, 4 páginas nuevas (ver Fase 1).
 - Septiembre-octubre 2026: 17 guías y 4 calculadoras con fuentes, /fuentes, marca en
   títulos, redirección del 404 heredado.

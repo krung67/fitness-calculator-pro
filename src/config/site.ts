@@ -295,6 +295,14 @@ export const GUIAS = [
     icono: '📅',
   },
   {
+    href: '/guias/hacer-pesas-impide-crecer',
+    categoria: 'Entrenamiento',
+    titulo: '¿Hacer pesas impide crecer?',
+    resumen:
+      'Qué dicen los estudios sobre las pesas en la adolescencia, qué pasa con los cartílagos de crecimiento y cómo empezar con seguridad.',
+    icono: '📏',
+  },
+  {
     href: '/guias/cuanto-tarda-en-notarse-el-gimnasio',
     categoria: 'Entrenamiento',
     titulo: 'Cuánto tarda en notarse el gimnasio',
