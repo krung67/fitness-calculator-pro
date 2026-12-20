@@ -53,8 +53,8 @@ const PRODUCTOS = [
   .map((p) => ({ ...p, coste: (p.eurKg * 10) / p.prot }))
   .sort((a, b) => a.coste - b.coste);
 
-const eur = (x: number) => x.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-const num = (x: number, d = 1) => x.toLocaleString('es-ES', { maximumFractionDigits: d });
+const eur = (x: number) => x.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const num = (x: number, d = 1) => x.toLocaleString('de-DE', { maximumFractionDigits: d });
 const por = (nombre: string) => PRODUCTOS.find((p) => p.nombre.startsWith(nombre))!;
 
 const pollo = por('Pechugas enteras');

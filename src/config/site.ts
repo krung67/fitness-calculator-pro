@@ -69,6 +69,13 @@ export const CALCULADORAS = [
     grupo: 'Nutrición',
   },
   {
+    href: '/calculadora-superavit-calorico',
+    titulo: 'Superávit calórico',
+    resumen: 'Tus calorías de volumen y una tabla con el peso que deberías marcar cada semana para ganar músculo sin pasarte de grasa.',
+    icono: '📈',
+    grupo: 'Nutrición',
+  },
+  {
     href: '/generador-dieta',
     titulo: 'Generador de dieta',
     resumen: 'Un día de comidas completo que cuadra con tus macros, con cantidades en gramos y alternativas para cada comida.',

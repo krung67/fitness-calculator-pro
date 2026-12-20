@@ -344,9 +344,9 @@ const schema = [
 // Con define:vars el script va envuelto en una función: nada es global, así
 // que todo se engancha con addEventListener.
 const $ = (id) => document.getElementById(id);
-const fmt = (x, d = 0) => x.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmt = (x, d = 0) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 // Hasta un decimal y sin ceros de relleno: 22,5 g, 45 g, 3,2 g.
-const fmtG = (x) => x.toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' g';
+const fmtG = (x) => x.toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' g';
 
 /** "≈ 5 huevos M" a partir de los gramos, si el alimento tiene ración. */
 const enUnidades = (a, gramos) => {

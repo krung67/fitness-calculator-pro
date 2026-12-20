@@ -190,7 +190,7 @@ const schema = [
           <thead><tr><th>Ritmo</th><th>Velocidad</th><th>MET</th></tr></thead>
           <tbody>
             {RITMOS.map((r) => (
-              <tr><td>{r.texto.split(' — ')[0]}</td><td>{r.texto.split(' — ')[1]}</td><td><strong>{r.met.toLocaleString('es-ES')}</strong></td></tr>
+              <tr><td>{r.texto.split(' — ')[0]}</td><td>{r.texto.split(' — ')[1]}</td><td><strong>{r.met.toLocaleString('de-DE')}</strong></td></tr>
             ))}
           </tbody>
         </table>
@@ -275,7 +275,7 @@ const schema = [
 
 <script is:inline define:vars={{ RITMOS }}>
 const $ = (id) => document.getElementById(id);
-const fmt = (x, d = 0) => x.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmt = (x, d = 0) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 const etiquetas = { pasos: 'Pasos', min: 'Minutos caminando', km: 'Kilómetros' };
 const porDefecto = { pasos: 10000, min: 60, km: 5 };

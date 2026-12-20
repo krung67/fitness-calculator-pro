@@ -302,7 +302,9 @@ const schema = [
 <script is:inline>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const fmt = (x, d = 0) => x.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
+  // 'de-DE' en vez de 'es-ES': mismo formato (1.234,5) pero también pone el punto en
+  // números de cuatro cifras, que es-ES deja sin separar (2700 en vez de 2.700).
+  const fmt = (x, d = 0) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
   const KCAL_KG = 7700; // aproximación clásica; ver Hall (2008) en la página
   const SEMANAS_MAX = 104;
 
