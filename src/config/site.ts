@@ -62,6 +62,13 @@ export const CALCULADORAS = [
     grupo: 'Nutrición',
   },
   {
+    href: '/calculadora-deficit-calorico',
+    titulo: 'Déficit calórico',
+    resumen: 'Cuánto comer para perder grasa y cuántas semanas tardarás, con la proyección recalculada según bajas de peso.',
+    icono: '📉',
+    grupo: 'Nutrición',
+  },
+  {
     href: '/generador-dieta',
     titulo: 'Generador de dieta',
     resumen: 'Un día de comidas completo que cuadra con tus macros, con cantidades en gramos y alternativas para cada comida.',
