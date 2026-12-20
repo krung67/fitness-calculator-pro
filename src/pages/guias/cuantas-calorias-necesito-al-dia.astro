@@ -204,9 +204,9 @@ const schema = [
                 return (
                   <tr>
                     <td>{p.etiqueta}</td>
-                    <td>{b.toLocaleString('es-ES')}</td>
+                    <td>{b.toLocaleString('de-DE')}</td>
                     {ACTIVIDADES.map((a) => (
-                      <td><strong>{Math.round(b * a.factor).toLocaleString('es-ES')}</strong></td>
+                      <td><strong>{Math.round(b * a.factor).toLocaleString('de-DE')}</strong></td>
                     ))}
                   </tr>
                 );
@@ -270,7 +270,7 @@ const schema = [
         <h2 class="cs-title">Cuántas calorías para bajar un kilo</h2>
         <p class="cs-text">
           Un kilo de grasa corporal equivale aproximadamente a
-          <strong>{KCAL_POR_KILO_GRASA.toLocaleString('es-ES')} kcal</strong>. Con eso se puede
+          <strong>{KCAL_POR_KILO_GRASA.toLocaleString('de-DE')} kcal</strong>. Con eso se puede
           estimar cuánto tarda cada ritmo:
         </p>
         <table class="tabla-legal">

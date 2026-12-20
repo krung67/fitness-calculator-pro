@@ -1,0 +1,304 @@
+---
+/**
+ * Calculadora de superávit calórico (volumen).
+ *
+ * Gemela de /calculadora-deficit-calorico. Demanda en sugerencias de Google
+ * (20 dic 2026): «calcular superavit calorico», «calculadora superavit
+ * calorico», «calculadora de superavit calorico y ganancia muscular».
+ *
+ * Usa lo mismo que la portada y la guía de volumen limpio: Mifflin-St Jeor,
+ * factores ×1,2 a ×1,9 y superávit de 200 a 400 kcal (300 por defecto).
+ *
+ * Decisión de diseño: NO proyecta el peso con «kcal por kilo». En volumen lo
+ * que se gana es una mezcla de músculo, grasa, agua y glucógeno, y esa
+ * equivalencia es muy incierta. En su lugar da la horquilla de control de
+ * Iraki et al. (2019): +0,25-0,5 % del peso por semana, y qué ajustar si te
+ * sales de ella. Es lo que de verdad sirve para llevar un volumen.
+ */
+import Base from '../layouts/Base.astro';
+import Fuentes, { type Fuente } from '../components/Fuentes.astro';
+import { SITE } from '../config/site';
+
+const S = {
+  mifflin: 'https://pubmed.ncbi.nlm.nih.gov/2305711/',
+  iraki: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6680710/',
+  garthe: 'https://pubmed.ncbi.nlm.nih.gov/23679146/',
+};
+
+const fuentes: Fuente[] = [
+  { autores: 'Mifflin MD, St Jeor ST, Hill LA, et al.', anio: 1990, titulo: 'A new predictive equation for resting energy expenditure in healthy individuals', publicacion: 'The American Journal of Clinical Nutrition', url: S.mifflin },
+  { autores: 'Iraki J, Fitschen P, Espinar S, Helms E', anio: 2019, titulo: 'Nutrition recommendations for bodybuilders in the off-season: a narrative review', publicacion: 'Sports', url: S.iraki },
+  { autores: 'Garthe I, Raastad T, Refsnes PE, Sundgot-Borgen J', anio: 2013, titulo: 'Effect of nutritional intervention on body composition and performance in elite athletes', publicacion: 'European Journal of Sport Science', url: S.garthe },
+];
+
+const introFuentes =
+  'El mantenimiento sale de <strong>Mifflin-St Jeor</strong> y de los factores de actividad habituales, igual que en la <a href="/">calculadora de calorías</a>. El ritmo de control (+0,25-0,5 % del peso por semana) es el que recomiendan <strong>Iraki y colaboradores (2019)</strong>, y el rango de 200-400 kcal se apoya en <strong>Garthe et al. (2013)</strong>; el razonamiento completo está en la <a href="/guias/volumen-limpio">guía de volumen limpio</a>.';
+
+const faq = [
+  {
+    p: '¿Cómo se calcula el superávit calórico?',
+    r: 'Calculas tu mantenimiento (metabolismo basal por factor de actividad) y le sumas entre 200 y 400 kcal. Por ejemplo, con un mantenimiento de 2.400 kcal, tu volumen estaría entre 2.600 y 2.800 kcal al día. Esta web usa 300 kcal por defecto.',
+  },
+  {
+    p: '¿Cuánto peso debo ganar por semana en volumen?',
+    r: 'Entre un 0,25 y un 0,5 % de tu peso corporal, según la revisión de Iraki y colaboradores (2019). Para 80 kg, de 0,2 a 0,4 kg semanales. Si subes más rápido, buena parte es grasa; las primeras semanas, parte del aumento es agua y glucógeno.',
+  },
+  {
+    p: '¿Un superávit más grande da más músculo?',
+    r: 'Apenas. En el estudio de Garthe y colaboradores (2013) con atletas de élite, el grupo que comió unas 600 kcal más al día que el otro ganó cinco veces más grasa y una diferencia de masa magra que no llegó a ser significativa. Por eso esta calculadora no pasa de 400 kcal.',
+  },
+  {
+    p: '¿Qué hago si no subo de peso?',
+    r: 'Si tras dos o tres semanas tu media semanal no sube, tu mantenimiento real es más alto que el estimado: añade 100 kcal y vuelve a medir. Si subes por encima de la horquilla, quita 100. Las fórmulas son un punto de partida; la báscula semanal es la que manda.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de superávit calórico',
+    url: `${SITE.url}/calculadora-superavit-calorico`,
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Cualquiera (navegador web)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    inLanguage: 'es-ES',
+    author: { '@id': `${SITE.url}/#persona` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.p,
+      acceptedAnswer: { '@type': 'Answer', text: f.r },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Calculadoras', item: `${SITE.url}/calculadoras` },
+      { '@type': 'ListItem', position: 3, name: 'Superávit calórico', item: `${SITE.url}/calculadora-superavit-calorico` },
+    ],
+  },
+];
+---
+
+<Base
+  title="Calculadora de Superávit Calórico para Volumen Limpio"
+  description="Calcula tus calorías de volumen y cuánto peso deberías ganar cada semana para sumar músculo sin acumular grasa. Con tabla de control semanal y fuentes."
+  schema={schema}
+>
+  <div class="hero hero-sm">
+    <div class="hero-glow"></div>
+    <div class="site-badge">Ganar músculo</div>
+    <h1>Calculadora de superávit calórico</h1>
+    <p class="hero-sub">
+      Cuánto comer en volumen y cuánto deberías marcar en la báscula cada semana para que
+      lo que ganes sea músculo y no solo grasa.
+    </p>
+  </div>
+
+  <main id="contenido">
+    <div class="wrap">
+      <div style="padding:2.5rem 0 1rem">
+        <p class="sec-label">Tus datos</p>
+        <h2 class="sec-title">Calcula tu volumen</h2>
+
+        <div class="fgrid">
+          <div class="field">
+            <label for="svSexo">Sexo</label>
+            <select id="svSexo">
+              <option value="h">Hombre</option>
+              <option value="m">Mujer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="svEdad">Edad (años)</label>
+            <input type="number" id="svEdad" placeholder="25" min="16" max="90" step="1" />
+          </div>
+          <div class="field">
+            <label for="svPeso">Peso actual (kg)</label>
+            <input type="number" id="svPeso" placeholder="70" min="35" max="250" step="0.1" />
+          </div>
+          <div class="field">
+            <label for="svAltura">Altura (cm)</label>
+            <input type="number" id="svAltura" placeholder="175" min="130" max="230" step="1" />
+          </div>
+          <div class="field">
+            <label for="svAct">Actividad física</label>
+            <select id="svAct">
+              <option value="1.2">Sedentario — sin ejercicio</option>
+              <option value="1.375">Ligero — 1–3 días/semana</option>
+              <option value="1.55" selected>Moderado — 3–5 días/semana</option>
+              <option value="1.725">Alto — 6–7 días/semana</option>
+              <option value="1.9">Muy alto — entrenamiento doble o trabajo físico</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="svSup">Superávit diario</label>
+            <select id="svSup">
+              <option value="200">200 kcal — avanzado o si ganas grasa con facilidad</option>
+              <option value="300" selected>300 kcal — el de la calculadora principal</option>
+              <option value="400">400 kcal — principiante o si te cuesta subir</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-main" id="svBtn" type="button">Calcular mi volumen</button>
+
+        <div class="rcard" id="svRes" aria-live="polite">
+          <div class="rc-label">Tus calorías de volumen</div>
+          <div class="rc-big" id="svValor">—</div>
+          <div class="rc-desc" id="svDesc"></div>
+          <div class="tip" id="svRitmo" style="margin-top:1rem"></div>
+
+          <table class="tabla-legal" style="margin-top:1.4rem">
+            <caption class="cs-text" style="text-align:left;margin-bottom:.4rem">
+              Tabla de control: dónde debería estar tu media semanal
+            </caption>
+            <thead>
+              <tr><th>Semana</th><th>Peso mínimo</th><th>Peso máximo</th></tr>
+            </thead>
+            <tbody id="svTabla"></tbody>
+          </table>
+        </div>
+
+        <p class="cs-text" style="margin-top:1.5rem">
+          El reparto en proteína, grasa y carbohidratos lo tienes en la
+          <a href="/" style="color:var(--lime)">calculadora de calorías y macros</a>
+          eligiendo «volumen».
+        </p>
+      </div>
+
+      <!-- ─────────── CÓMO SE CALCULA ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">El cálculo</div>
+        <h2 class="cs-title">Cómo se calcula el superávit calórico</h2>
+        <div class="cs-highlight">
+          <strong>1. Metabolismo basal</strong> (Mifflin-St Jeor): 10 × peso + 6,25 × altura −
+          5 × edad, + 5 en hombres o − 161 en mujeres.<br />
+          <strong>2. Mantenimiento</strong> = metabolismo basal × factor de actividad.<br />
+          <strong>3. Volumen</strong> = mantenimiento + 200 a 400 kcal.
+        </div>
+        <p class="cs-text">
+          Un ejemplo: un hombre de 30 años, 80 kg y 175 cm con actividad ligera tiene un
+          mantenimiento de unas 2.405 kcal. Con 300 kcal de superávit, su volumen queda en
+          unas <strong>2.700 kcal al día</strong>, y su media semanal debería subir entre 0,2
+          y 0,4 kg.
+        </p>
+      </div>
+
+      <!-- ─────────── POR QUÉ NO MÁS ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Cuánto sumar</div>
+        <h2 class="cs-title">Por qué entre 200 y 400 kcal</h2>
+        <p class="cs-text">
+          Tu capacidad de construir músculo tiene un techo, y lo que comas por encima se
+          guarda como grasa. En un
+          <a href={S.garthe} target="_blank" rel="noopener">estudio con atletas de élite
+          (Garthe et al., 2013)</a>, el grupo que comió unas 600 kcal más al día que el otro ganó cinco
+          veces más grasa (1,1 kg frente a 0,2 kg) y una diferencia de masa magra que no llegó
+          a ser significativa. Los autores concluyeron que 200-300 kcal diarias eran más
+          apropiadas que 500.
+        </p>
+        <p class="cs-text">
+          Dentro del rango, el principiante puede ir hacia arriba porque gana músculo más
+          rápido; quien lleva años entrenando, hacia abajo. Tienes el detalle en la
+          <a href="/guias/volumen-limpio">guía de volumen limpio</a>.
+        </p>
+      </div>
+
+      <!-- ─────────── TABLA DE CONTROL ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Lo que añadimos</div>
+        <h2 class="cs-title">La tabla de control: lo que de verdad dirige un volumen</h2>
+        <p class="cs-text">
+          Muchas calculadoras te dicen cuántos kilos ganarás dividiendo calorías entre una
+          cifra fija. En volumen eso es poco fiable: lo que se gana es una mezcla de músculo,
+          grasa, agua y glucógeno, y cada una «cuesta» distinto. Así que esta calculadora hace
+          otra cosa: te da la <strong>horquilla en la que debería moverse tu peso</strong>.
+        </p>
+        <p class="cs-text">
+          La revisión de
+          <a href={S.iraki} target="_blank" rel="noopener">Iraki y colaboradores (2019)</a>
+          recomienda ganar entre un <strong>0,25 y un 0,5 % del peso por semana</strong>. La
+          tabla del resultado lo convierte en kilos para tus próximas semanas. Pésate varios
+          días, haz la media semanal y compárala:
+        </p>
+        <ul style="padding-left:1.2rem;margin-bottom:1rem">
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Dentro de la horquilla:</strong> no toques nada.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Por encima dos o tres semanas seguidas:</strong> quita 100 kcal.
+          </li>
+          <li class="cs-text" style="margin-bottom:0.4rem">
+            <strong>Por debajo dos o tres semanas seguidas:</strong> añade 100 kcal.
+          </li>
+        </ul>
+        <p class="cs-text">
+          Las dos primeras semanas suelen subir algo más por el agua y el glucógeno que
+          entran al comer más carbohidratos. No ajustes por eso.
+        </p>
+      </div>
+
+      <Fuentes fuentes={fuentes} intro={introFuentes} />
+
+      <div class="content-section">
+        <div class="cs-tag">Preguntas frecuentes</div>
+        <h2 class="cs-title">Preguntas frecuentes sobre el superávit calórico</h2>
+        {
+          faq.map((f) => (
+            <div class="faq-item">
+              <div class="faq-q">{f.p}</div>
+              <div class="faq-a">{f.r}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script is:inline>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  // 'de-DE' en vez de 'es-ES': mismo formato (1.234,5) pero también pone el punto en
+  // números de cuatro cifras, que es-ES deja sin separar (2700 en vez de 2.700).
+  const fmt = (x, d = 0) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const bmr = (sexo, peso, altura, edad) => 10 * peso + 6.25 * altura - 5 * edad + (sexo === 'h' ? 5 : -161);
+  const SEMANAS = [1, 2, 4, 6, 8, 12, 16];
+
+  $('svBtn').addEventListener('click', () => {
+    const sexo = $('svSexo').value;
+    const edad = parseInt($('svEdad').value, 10);
+    const peso = parseFloat($('svPeso').value);
+    const altura = parseFloat($('svAltura').value);
+    const act = parseFloat($('svAct').value);
+    const sup = parseInt($('svSup').value, 10);
+    $('svRes').classList.add('show');
+
+    const error = (msg) => { $('svValor').textContent = '—'; $('svDesc').textContent = msg; $('svRitmo').textContent = ''; $('svTabla').innerHTML = ''; };
+    if (!edad || edad < 16 || edad > 90) return error('Introduce una edad entre 16 y 90 años.');
+    if (!peso || peso < 35 || peso > 250) return error('Introduce un peso entre 35 y 250 kg.');
+    if (!altura || altura < 130 || altura > 230) return error('Introduce una altura entre 130 y 230 cm.');
+
+    const basal = bmr(sexo, peso, altura, edad);
+    const mant = basal * act;
+    const obj = mant + sup;
+
+    $('svValor').textContent = fmt(Math.round(obj / 10) * 10) + ' kcal';
+    $('svDesc').textContent = 'Tu mantenimiento: ' + fmt(mant) + ' kcal (metabolismo basal de ' + fmt(basal) +
+      ' kcal × ' + String(act).replace('.', ',') + ') + ' + sup + ' kcal de superávit.';
+    $('svRitmo').innerHTML = '<strong>Objetivo de ritmo:</strong> subir entre ' + fmt(peso * 0.0025, 2) + ' y ' +
+      fmt(peso * 0.005, 2) + ' kg por semana (0,25-0,5 % de tu peso, Iraki et al., 2019). Si tu media semanal se sale de ahí dos o tres semanas seguidas, ajusta 100 kcal.';
+
+    $('svTabla').innerHTML = SEMANAS.map((s) =>
+      '<tr><td>' + s + '</td><td>' + fmt(peso * Math.pow(1.0025, s), 1) + ' kg</td><td>' +
+      fmt(peso * Math.pow(1.005, s), 1) + ' kg</td></tr>').join('');
+  });
+})();
+</script>
