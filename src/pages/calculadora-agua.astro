@@ -1,0 +1,335 @@
+---
+/**
+ * Calculadora de agua al día.
+ *
+ * Base: ingestas adecuadas de agua TOTAL de la EFSA (2010), leídas en el PDF
+ * oficial el 20 dic 2026 (págs. 2-3): 2,0 L mujeres, 2,5 L hombres, desde 14
+ * años; igual en mayores; embarazo +300 mL; lactancia +700 mL. Solo valen con
+ * temperatura y actividad moderadas (PAL 1,6). Incluyen el agua de la comida.
+ *
+ * Lo propio: el extra por entrenar NO sale de una cifra inventada por minuto,
+ * sino de tu tasa de sudor medida con la báscula, que es lo que recomienda el
+ * posicionamiento del ACSM (Sawka 2007). Si no la mides, se dice claramente.
+ *
+ * Decisión: no damos el porcentaje de agua que aporta la comida porque no lo
+ * pudimos verificar en la fuente. Por eso tampoco convertimos a «vasos».
+ */
+import Base from '../layouts/Base.astro';
+import Fuentes, { type Fuente } from '../components/Fuentes.astro';
+import { SITE } from '../config/site';
+
+const S = {
+  efsa: 'https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2010.1459',
+  acsm: 'https://pubmed.ncbi.nlm.nih.gov/17277604/',
+};
+
+const fuentes: Fuente[] = [
+  { autores: 'EFSA Panel on Dietetic Products, Nutrition, and Allergies (NDA)', anio: 2010, titulo: 'Scientific Opinion on Dietary Reference Values for water', publicacion: 'EFSA Journal 8(3):1459', url: S.efsa },
+  { autores: 'American College of Sports Medicine; Sawka MN, Burke LM, Eichner ER, et al.', anio: 2007, titulo: 'American College of Sports Medicine position stand. Exercise and fluid replacement', publicacion: 'Medicine & Science in Sports & Exercise', url: S.acsm },
+];
+
+const introFuentes =
+  'La cantidad diaria sale de las <strong>ingestas adecuadas de la Autoridad Europea de Seguridad Alimentaria (EFSA, 2010)</strong>. El cálculo del sudor sigue lo que recomienda el <strong>Colegio Americano de Medicina del Deporte (ACSM, 2007)</strong>: pesarse antes y después de entrenar.';
+
+const faq = [
+  {
+    p: '¿Cuánta agua hay que beber al día?',
+    r: 'La EFSA fija como ingesta adecuada 2 litros al día para mujeres y 2,5 litros para hombres a partir de 14 años. Ojo: es agua total, e incluye la de la comida (fruta, verdura, sopas, leche) además de la que bebes.',
+  },
+  {
+    p: '¿Los 2 litros incluyen el agua de la comida?',
+    r: 'Sí. La EFSA define la ingesta total de agua como la suma del agua de bebida, las bebidas de todo tipo y la humedad de los alimentos. Por eso no hace falta beberse los 2 o 2,5 litros a palo seco.',
+  },
+  {
+    p: '¿Cuánta agua beber si hago deporte?',
+    r: 'Depende de cuánto sudes, y eso varía mucho entre personas. El ACSM recomienda medirlo: pésate antes y después de entrenar y suma lo que hayas bebido mientras. Cada kilo perdido es aproximadamente un litro de sudor que reponer. El objetivo es no perder más del 2 % de tu peso en la sesión.',
+  },
+  {
+    p: '¿Se puede beber demasiada agua?',
+    r: 'Sí, aunque es raro. Según la EFSA, los riñones de un adulto eliminan como máximo entre 0,7 y 1 litro por hora; beber mucho más rápido que eso puede diluir el sodio en sangre (hiponatremia). Repartir el agua a lo largo del día evita el problema.',
+  },
+  {
+    p: '¿Y en embarazo o lactancia?',
+    r: 'La EFSA propone unos 300 mL más al día en el embarazo, en proporción al aumento de energía, y unos 700 mL más durante la lactancia, sobre los 2 litros de referencia.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de agua al día',
+    url: `${SITE.url}/calculadora-agua`,
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Cualquiera (navegador web)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    inLanguage: 'es-ES',
+    author: { '@id': `${SITE.url}/#persona` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.p,
+      acceptedAnswer: { '@type': 'Answer', text: f.r },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Calculadoras', item: `${SITE.url}/calculadoras` },
+      { '@type': 'ListItem', position: 3, name: 'Agua al día', item: `${SITE.url}/calculadora-agua` },
+    ],
+  },
+];
+---
+
+<Base
+  title="Calculadora de Agua: Cuánta Beber al Día y al Entrenar"
+  description="Cuánta agua necesitas al día según la EFSA y cuánta reponer al entrenar según lo que sudas tú, medido con la báscula. Gratis y con fuentes."
+  schema={schema}
+>
+  <div class="hero hero-sm">
+    <div class="hero-glow"></div>
+    <div class="site-badge">Hidratación</div>
+    <h1>Calculadora de agua al día</h1>
+    <p class="hero-sub">
+      Cuánta agua necesitas según la referencia europea y, si entrenas, cuánta reponer
+      según lo que sudas tú, no una cifra genérica.
+    </p>
+  </div>
+
+  <main id="contenido">
+    <div class="wrap">
+      <div style="padding:2.5rem 0 1rem">
+        <p class="sec-label">Tus datos</p>
+        <h2 class="sec-title">Calcula tu agua</h2>
+
+        <div class="fgrid">
+          <div class="field">
+            <label for="agSexo">Sexo</label>
+            <select id="agSexo">
+              <option value="h">Hombre</option>
+              <option value="m">Mujer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="agSit">Situación</label>
+            <select id="agSit">
+              <option value="0">Ninguna en especial</option>
+              <option value="300">Embarazo</option>
+              <option value="700">Lactancia</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="agPeso">Peso (kg)</label>
+            <input type="number" id="agPeso" placeholder="70" min="35" max="250" step="0.1" />
+          </div>
+          <div class="field">
+            <label for="agMin">Minutos de entreno hoy</label>
+            <input type="number" id="agMin" placeholder="0" min="0" max="600" step="5" />
+          </div>
+        </div>
+
+        <details style="margin:0 0 1.2rem">
+          <summary class="cs-text" style="cursor:pointer">
+            <strong>Opcional:</strong> mide tu sudor (pésate antes y después de entrenar)
+          </summary>
+          <div class="fgrid" style="margin-top:1rem">
+            <div class="field">
+              <label for="agAntes">Peso antes de entrenar (kg)</label>
+              <input type="number" id="agAntes" placeholder="70,0" min="35" max="250" step="0.1" />
+            </div>
+            <div class="field">
+              <label for="agDespues">Peso después (kg)</label>
+              <input type="number" id="agDespues" placeholder="69,4" min="35" max="250" step="0.1" />
+            </div>
+            <div class="field">
+              <label for="agBebido">Bebido durante el entreno (mL)</label>
+              <input type="number" id="agBebido" placeholder="500" min="0" max="5000" step="50" />
+            </div>
+            <div class="field">
+              <label for="agDur">Duración de ese entreno (min)</label>
+              <input type="number" id="agDur" placeholder="60" min="10" max="600" step="5" />
+            </div>
+          </div>
+          <p class="cs-text" style="font-size:.85rem">
+            Pésate sin ropa o con la misma ropa seca, y sin ir al baño entre una pesada y otra
+            (si vas, la cuenta sale algo alta).
+          </p>
+        </details>
+
+        <button class="btn-main" id="agBtn" type="button">Calcular mi agua</button>
+
+        <div class="rcard" id="agRes" aria-live="polite">
+          <div class="rc-label">Agua total al día</div>
+          <div class="rc-big" id="agValor">—</div>
+          <div class="rc-desc" id="agDesc"></div>
+          <div class="tip" id="agSudor" style="margin-top:1rem"></div>
+          <div class="tip" id="agLimite" style="margin-top:1rem"></div>
+        </div>
+      </div>
+
+      <!-- ─────────── LA REFERENCIA ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">La referencia</div>
+        <h2 class="cs-title">Cuánta agua hay que beber al día según la EFSA</h2>
+        <p class="cs-text">
+          La <a href={S.efsa} target="_blank" rel="noopener">Autoridad Europea de Seguridad
+          Alimentaria (2010)</a> fija estas ingestas adecuadas de agua total:
+        </p>
+        <table class="tabla-legal">
+          <thead><tr><th>Grupo</th><th>Agua total al día</th></tr></thead>
+          <tbody>
+            <tr><td>Mujeres desde 14 años</td><td><strong>2,0 L</strong></td></tr>
+            <tr><td>Hombres desde 14 años</td><td><strong>2,5 L</strong></td></tr>
+            <tr><td>Mayores</td><td>Igual que los adultos</td></tr>
+            <tr><td>Embarazo</td><td>+300 mL</td></tr>
+            <tr><td>Lactancia</td><td>+700 mL</td></tr>
+            <tr><td>Niñas de 9 a 13 años</td><td>1,9 L</td></tr>
+            <tr><td>Niños de 9 a 13 años</td><td>2,1 L</td></tr>
+            <tr><td>De 4 a 8 años</td><td>1,6 L</td></tr>
+          </tbody>
+        </table>
+        <p class="cs-text" style="margin-top:1rem">
+          Dos detalles que casi nadie cuenta. Primero, es <strong>agua total</strong>: incluye
+          la humedad de los alimentos, no solo lo que bebes. Segundo, la EFSA avisa de que
+          estas cifras valen para <strong>temperatura y actividad moderadas</strong>. Con
+          calor o ejercicio extremos las pérdidas pueden llegar, según el mismo informe, a
+          unos 8 litros al día, y hay que reponerlas.
+        </p>
+      </div>
+
+      <!-- ─────────── EL SUDOR ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Lo que añadimos</div>
+        <h2 class="cs-title">Cuánta agua beber si haces deporte: mide tu sudor</h2>
+        <p class="cs-text">
+          Muchas calculadoras suman una cantidad fija por cada media hora de ejercicio. El
+          problema es que la sudoración varía muchísimo de una persona a otra y de un día a
+          otro. Por eso el <a href={S.acsm} target="_blank" rel="noopener">Colegio Americano
+          de Medicina del Deporte</a> recomienda un plan personalizado y medirla con la
+          báscula:
+        </p>
+        <div class="cs-highlight">
+          <strong>Sudor (L)</strong> = peso antes − peso después + lo que bebiste durante.<br />
+          <strong>Tu tasa de sudor (L/h)</strong> = sudor ÷ horas de entreno.
+        </div>
+        <p class="cs-text">
+          Un ejemplo: entras a 70,0 kg, sales a 69,4 kg y te has bebido medio litro en una
+          hora. Has sudado 0,6 + 0,5 = <strong>1,1 litros</strong>. Con hacerlo un par de
+          veces ya sabes lo que pierdes en tus entrenos normales, y la calculadora lo usa
+          para cualquier duración.
+        </p>
+        <p class="cs-text">
+          El objetivo del ACSM durante el ejercicio es <strong>no perder más del 2 % de tu
+          peso</strong> por deshidratación: a partir de ahí el rendimiento empeora. Para
+          70 kg, eso es 1,4 kg en una sesión.
+        </p>
+      </div>
+
+      <!-- ─────────── EL LÍMITE ─────────── -->
+      <div class="content-section">
+        <div class="cs-tag">Sin pasarse</div>
+        <h2 class="cs-title">Más agua no siempre es mejor</h2>
+        <p class="cs-text">
+          La EFSA recuerda que el riñón de un adulto elimina como mucho entre
+          <strong>0,7 y 1 litro por hora</strong>. Beber bastante más rápido que eso puede
+          provocar una intoxicación por agua (el sodio en sangre se diluye). Es raro, pero
+          puede pasar cuando se bebe mucho y muy deprisa. Reparte el agua a lo
+          largo del día y, tras entrenar, repón lo perdido en varias tomas.
+        </p>
+        <p class="cs-text">
+          Si estás ajustando la dieta, el agua no tiene calorías y no cuenta en tus
+          <a href="/">calorías y macros</a>; los refrescos y zumos, sí.
+        </p>
+      </div>
+
+      <Fuentes fuentes={fuentes} intro={introFuentes} />
+
+      <div class="content-section">
+        <div class="cs-tag">Preguntas frecuentes</div>
+        <h2 class="cs-title">Preguntas frecuentes sobre el agua</h2>
+        {
+          faq.map((f) => (
+            <div class="faq-item">
+              <div class="faq-q">{f.p}</div>
+              <div class="faq-a">{f.r}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script is:inline>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  // 'de-DE': mismo formato que el español (1.234,5) pero con punto también en 4 cifras.
+  const fmt = (x, d = 1) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const num = (id) => parseFloat(String($(id).value).replace(',', '.'));
+
+  // Embarazo y lactancia solo tienen sentido en mujeres.
+  const sincronizar = () => {
+    const mujer = $('agSexo').value === 'm';
+    [...$('agSit').options].forEach((o) => { if (o.value !== '0') o.disabled = !mujer; });
+    if (!mujer) $('agSit').value = '0';
+  };
+  $('agSexo').addEventListener('change', sincronizar);
+  sincronizar();
+
+  $('agBtn').addEventListener('click', () => {
+    const sexo = $('agSexo').value;
+    const extraSit = parseInt($('agSit').value, 10) / 1000;
+    const peso = num('agPeso');
+    const min = num('agMin') || 0;
+    $('agRes').classList.add('show');
+
+    const base = (sexo === 'h' ? 2.5 : 2.0) + extraSit;
+    const sit = extraSit === 0.3 ? ' + 0,3 L por embarazo' : extraSit === 0.7 ? ' + 0,7 L por lactancia' : '';
+
+    // Tasa de sudor medida (opcional).
+    const antes = num('agAntes'), despues = num('agDespues'), dur = num('agDur');
+    const bebido = (num('agBebido') || 0) / 1000;
+    let tasa = null, avisoMedida = '';
+    if (antes && despues && dur) {
+      const sudor = antes - despues + bebido;
+      if (sudor <= 0) avisoMedida = 'Con esos datos sale un sudor de cero o negativo: revisa las pesadas.';
+      else tasa = sudor / (dur / 60);
+    }
+
+    let extra = 0;
+    let textoSudor = '';
+    if (tasa !== null) {
+      extra = tasa * (min / 60);
+      textoSudor = '<strong>Tu tasa de sudor: ' + fmt(tasa, 2) + ' L por hora.</strong> ';
+      textoSudor += min > 0
+        ? 'Con ' + min + ' minutos de entreno hoy, súmale unos <strong>' + fmt(extra) + ' L</strong> para reponer lo que sudes.'
+        : 'Indica los minutos de entreno de hoy para sumar lo que vas a sudar.';
+    } else if (min > 0) {
+      textoSudor = (avisoMedida ? avisoMedida + ' ' : '') + 'Hoy entrenas ' + min +
+        ' minutos, pero lo que sudas depende de ti, del calor y de la intensidad. Abre «mide tu sudor» y pésate antes y después de un entreno: con una vez ya tienes tu cifra.';
+    } else {
+      textoSudor = avisoMedida || 'Si entrenas, abre «mide tu sudor» para saber cuánto reponer.';
+    }
+
+    const total = base + extra;
+    $('agValor').textContent = fmt(total) + ' L';
+    $('agDesc').textContent = 'Referencia de la EFSA: ' + fmt(sexo === 'h' ? 2.5 : 2.0) + ' L' + sit +
+      (extra > 0 ? ' + ' + fmt(extra) + ' L de sudor' : '') +
+      '. Es agua total: una parte te llega con la comida, así que no hace falta beberla toda.';
+    $('agSudor').innerHTML = textoSudor;
+
+    if (peso && peso >= 35 && peso <= 250) {
+      $('agLimite').innerHTML = '<strong>Tu límite en un entreno:</strong> no perder más de ' + fmt(peso * 0.02) +
+        ' kg (el 2 % de tu peso, ACSM 2007). Y al reponer, no más de 1 litro por hora: es lo máximo que elimina el riñón (EFSA 2010).';
+    } else {
+      $('agLimite').textContent = 'Indica tu peso para ver cuánto puedes perder como máximo en un entreno.';
+    }
+  });
+})();
+</script>

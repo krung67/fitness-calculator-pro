@@ -76,6 +76,13 @@ export const CALCULADORAS = [
     grupo: 'Nutrición',
   },
   {
+    href: '/calculadora-agua',
+    titulo: 'Agua al día',
+    resumen: 'Cuánta agua necesitas según la EFSA y cuánta reponer al entrenar según lo que sudas tú, medido con la báscula.',
+    icono: '💧',
+    grupo: 'Nutrición',
+  },
+  {
     href: '/generador-dieta',
     titulo: 'Generador de dieta',
     resumen: 'Un día de comidas completo que cuadra con tus macros, con cantidades en gramos y alternativas para cada comida.',
